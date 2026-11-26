@@ -26,12 +26,13 @@ import {
   branchSlug,
   BRANCHES_DIR,
   resolveBranchPlacement,
+  seedBranchIndexFromPrimary,
   type BranchSummary,
 } from './branch-index.js';
 
 // Re-export the #2106 branch primitives (extracted to branch-index.ts, R10) so
 // existing `repo-manager` import sites and tests keep working unchanged.
-export { branchSlug, resolveBranchPlacement };
+export { branchSlug, resolveBranchPlacement, seedBranchIndexFromPrimary };
 export type { BranchSummary };
 
 /**

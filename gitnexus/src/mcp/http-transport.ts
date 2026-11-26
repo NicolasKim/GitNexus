@@ -55,22 +55,170 @@ interface SSESession {
 }
 
 /**
- * Sessions idle longer than this are evicted.
+ * Default idle TTL for a session.
  *
  * Must stay finite: a client that dies without sending DELETE (crashed IDE,
  * SIGKILLed agent process, container restart, dropped network) leaves its
  * session in the map with nothing left to reclaim it — `transport.onclose`
- * never fires. Sessions then only accumulate, and once MAX_SESSIONS is reached
- * every new `initialize` gets a 503 that no amount of retrying clears until the
- * server restarts. 24h is long enough that no live session is evicted mid-use
- * (the previous 30min was short enough to kill idle-but-live clients, which is
- * why it was raised to Infinity), while leaked sessions still self-reclaim daily.
+ * never fires. Sessions then only accumulate, and once the cap is reached
+ * every new `initialize` gets a 503 that no amount of retrying clears until
+ * the server restarts. 4h lets abandoned sessions reclaim the same day without
+ * evicting a client that is still sending requests (the previous 30min was
+ * short enough to kill idle-but-live clients, which is why it was raised).
+ *
+ * Override with `GITNEXUS_MCP_SESSION_TTL_MS` (positive integer, ms).
  */
-const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
-/** Cleanup sweep runs every 5 minutes. */
-const CLEANUP_INTERVAL_MS = 5 * 60 * 1000;
-/** Hard cap on concurrent sessions — guards against initialize-flood DoS. */
-const MAX_SESSIONS = 1000;
+export const DEFAULT_MCP_SESSION_TTL_MS = 4 * 60 * 60 * 1000;
+/** Default cleanup sweep interval (5 minutes). Override with `GITNEXUS_MCP_SESSION_SWEEP_MS`. */
+export const DEFAULT_MCP_SESSION_SWEEP_MS = 5 * 60 * 1000;
+/**
+ * Default hard cap on live sessions. Override with `GITNEXUS_MCP_MAX_SESSIONS`.
+ *
+ * At the cap the handler evicts the least-recently-active session instead of
+ * rejecting the new initialize (see `takeLeastRecentlyUsedSession`). Only when
+ * there is no session to evict (e.g. a configured cap of 0) does it fall back
+ * to 503.
+ */
+export const DEFAULT_MCP_MAX_SESSIONS = 1000;
+
+/** Effective session limits for one MCP HTTP handler. */
+export interface McpSessionLimits {
+  /** Maximum live sessions before LRU eviction kicks in. */
+  maxSessions: number;
+  /** Idle TTL for a session, in milliseconds. */
+  sessionTtlMs: number;
+  /** How often the idle sweep runs, in milliseconds. */
+  sweepIntervalMs: number;
+}
+
+/** Parse a positive integer env var, falling back on unset/invalid values. */
+function readPositiveIntEnv(value: string | undefined, fallback: number): number {
+  if (!value) return fallback;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : fallback;
+}
+
+/**
+ * Resolve session limits from the environment. Read per handler so a process
+ * that starts several handlers (or a test that sets env vars) gets a
+ * consistent snapshot, and so operators can tune limits without a code change.
+ */
+export function resolveMcpSessionLimits(env: NodeJS.ProcessEnv = process.env): McpSessionLimits {
+  return {
+    maxSessions: readPositiveIntEnv(env.GITNEXUS_MCP_MAX_SESSIONS, DEFAULT_MCP_MAX_SESSIONS),
+    sessionTtlMs: readPositiveIntEnv(env.GITNEXUS_MCP_SESSION_TTL_MS, DEFAULT_MCP_SESSION_TTL_MS),
+    sweepIntervalMs: readPositiveIntEnv(
+      env.GITNEXUS_MCP_SESSION_SWEEP_MS,
+      DEFAULT_MCP_SESSION_SWEEP_MS,
+    ),
+  };
+}
+
+/** Per-handler counters exposed for observability. */
+export interface McpSessionStats {
+  /** Live sessions currently tracked by this handler. */
+  sessions: number;
+  /** Configured cap for this handler. */
+  maxSessions: number;
+  /** Configured idle TTL for this handler. */
+  sessionTtlMs: number;
+  /** Sessions successfully created since this handler was built. */
+  sessionsCreated: number;
+  /** Sessions evicted at cap to admit a new initialize (LRU). */
+  evictions: number;
+  /** Sessions reclaimed by the idle sweep. */
+  idleEvictions: number;
+  /** Initialize requests rejected because no session could be evicted. */
+  capacityRejections: number;
+}
+
+/** Aggregate snapshot served by `GET /api/mcp/stats`. */
+export interface McpSessionStatsSnapshot {
+  totalSessions: number;
+  streamable: McpSessionStats;
+  sse: McpSessionStats;
+}
+
+type StatsKind = 'streamable' | 'sse';
+const statsReaders = new Map<StatsKind, Set<() => McpSessionStats>>();
+
+function registerStatsReader(kind: StatsKind, read: () => McpSessionStats): () => void {
+  let readers = statsReaders.get(kind);
+  if (!readers) {
+    readers = new Set();
+    statsReaders.set(kind, readers);
+  }
+  readers.add(read);
+  return () => {
+    readers?.delete(read);
+  };
+}
+
+function emptySessionStats(): McpSessionStats {
+  return {
+    sessions: 0,
+    maxSessions: 0,
+    sessionTtlMs: 0,
+    sessionsCreated: 0,
+    evictions: 0,
+    idleEvictions: 0,
+    capacityRejections: 0,
+  };
+}
+
+/**
+ * Current session metrics for every live MCP HTTP handler in this process.
+ * Read-only and cheap; safe to poll from a monitoring endpoint.
+ */
+export function getMcpSessionStats(): McpSessionStatsSnapshot {
+  const snapshot: McpSessionStatsSnapshot = {
+    totalSessions: 0,
+    streamable: emptySessionStats(),
+    sse: emptySessionStats(),
+  };
+
+  for (const kind of ['streamable', 'sse'] as const) {
+    for (const read of statsReaders.get(kind) ?? []) {
+      const stats = read();
+      const target = snapshot[kind];
+      target.sessions += stats.sessions;
+      target.maxSessions += stats.maxSessions;
+      target.sessionTtlMs = Math.max(target.sessionTtlMs, stats.sessionTtlMs);
+      target.sessionsCreated += stats.sessionsCreated;
+      target.evictions += stats.evictions;
+      target.idleEvictions += stats.idleEvictions;
+      target.capacityRejections += stats.capacityRejections;
+    }
+    snapshot.totalSessions += snapshot[kind].sessions;
+  }
+
+  return snapshot;
+}
+
+/**
+ * Remove and return the least-recently-active session.
+ *
+ * Sessions are not stored in access order (a Map preserves insertion order),
+ * so scan `lastActivity` instead of relying on insertion order. Returns null
+ * for an empty map (nothing to evict).
+ */
+function takeLeastRecentlyUsedSession<T extends { lastActivity: number }>(
+  sessions: Map<string, T>,
+): { id: string; session: T; idleMs: number } | null {
+  let victimId: string | null = null;
+  let oldestActivity = Infinity;
+  for (const [id, session] of sessions) {
+    if (session.lastActivity < oldestActivity) {
+      oldestActivity = session.lastActivity;
+      victimId = id;
+    }
+  }
+  if (!victimId) return null;
+  const session = sessions.get(victimId);
+  if (!session) return null;
+  sessions.delete(victimId);
+  return { id: victimId, session, idleMs: Date.now() - session.lastActivity };
+}
 
 /**
  * Creates a Bearer Token authentication middleware.
@@ -201,15 +349,20 @@ export function startIdleSweep<T extends { server: Server; lastActivity: number 
   sessions: Map<string, T>,
   ttlMs: number,
   intervalMs: number,
+  onEvict?: (sessionId: string, idleMs: number) => void,
 ): NodeJS.Timeout {
   const timer = setInterval(() => {
     const now = Date.now();
     for (const [id, session] of sessions) {
-      if (now - session.lastActivity > ttlMs) {
+      const idleMs = now - session.lastActivity;
+      if (idleMs > ttlMs) {
         try {
           session.server.close();
         } catch {}
         sessions.delete(id);
+        try {
+          onEvict?.(id, idleMs);
+        } catch {}
       }
     }
   }, intervalMs);
@@ -228,17 +381,49 @@ export function startIdleSweep<T extends { server: Server; lastActivity: number 
  */
 export function createStreamableHttpHandler(
   backend: LocalBackend,
-  opts: { createServer?: () => Server; host?: string; port?: number } = {},
+  opts: {
+    createServer?: () => Server;
+    host?: string;
+    port?: number;
+    /** Override `GITNEXUS_MCP_MAX_SESSIONS` (tests / embedded callers). */
+    maxSessions?: number;
+    /** Override `GITNEXUS_MCP_SESSION_TTL_MS` (tests). */
+    sessionTtlMs?: number;
+    /** Override `GITNEXUS_MCP_SESSION_SWEEP_MS` (tests). */
+    sweepIntervalMs?: number;
+  } = {},
 ): {
   handler: (req: Request, res: Response) => Promise<void>;
   cleanup: () => Promise<void>;
+  getStats: () => McpSessionStats;
 } {
   // Seam: tests inject createServer to observe the per-session Server lifecycle.
   const createServer = opts.createServer ?? ((): Server => createMCPServer(backend));
   // DNS-rebinding protection (Host-header allowlist) when the bind host is known.
   const dnsRebinding = dnsRebindingOptions(opts.host, opts.port);
+  const limits = resolveMcpSessionLimits();
+  const maxSessions = opts.maxSessions ?? limits.maxSessions;
+  const sessionTtlMs = opts.sessionTtlMs ?? limits.sessionTtlMs;
+  const sweepIntervalMs = opts.sweepIntervalMs ?? limits.sweepIntervalMs;
   const sessions = new Map<string, MCPSession>();
-  const cleanupTimer = startIdleSweep(sessions, SESSION_TTL_MS, CLEANUP_INTERVAL_MS);
+  let sessionsCreated = 0;
+  let evictions = 0;
+  let idleEvictions = 0;
+  let capacityRejections = 0;
+
+  const getStats = (): McpSessionStats => ({
+    sessions: sessions.size,
+    maxSessions,
+    sessionTtlMs,
+    sessionsCreated,
+    evictions,
+    idleEvictions,
+    capacityRejections,
+  });
+  const unregisterStats = registerStatsReader('streamable', getStats);
+  const cleanupTimer = startIdleSweep(sessions, sessionTtlMs, sweepIntervalMs, () => {
+    idleEvictions += 1;
+  });
 
   const handler = async (req: Request, res: Response): Promise<void> => {
     const sessionId = req.headers['mcp-session-id'] as string | undefined;
@@ -276,15 +461,46 @@ export function createStreamableHttpHandler(
         return;
       }
 
-      // Reject when the session cap is reached — prevents memory exhaustion via
-      // an initialize flood (each session holds a live Server + Transport).
-      if (sessions.size >= MAX_SESSIONS) {
-        res.status(503).json({
-          jsonrpc: '2.0',
-          error: { code: -32000, message: 'Server at session capacity. Try again later.' },
-          id: null,
-        });
-        return;
+      // At the cap, reclaim the least-recently-active session instead of
+      // rejecting the new client. Clients routinely abandon sessions without a
+      // DELETE (closed IDE, dropped network), so a hard 503 here would make the
+      // server permanently unusable until restart — see the TTL comment above.
+      // Only a truly empty pool (e.g. cap = 0) or an eviction race falls through
+      // to the 503 guard.
+      if (sessions.size >= maxSessions) {
+        const victim = takeLeastRecentlyUsedSession(sessions);
+        if (victim) {
+          evictions += 1;
+          logger.warn(
+            {
+              sessionId: victim.id,
+              idleMs: victim.idleMs,
+              sessions: sessions.size,
+              maxSessions,
+            },
+            'MCP session capacity reached; evicted least-recently-used session',
+          );
+          try {
+            await victim.session.server.close();
+          } catch {}
+          try {
+            await victim.session.transport.close();
+          } catch {}
+        }
+
+        if (sessions.size >= maxSessions) {
+          capacityRejections += 1;
+          logger.error(
+            { sessions: sessions.size, maxSessions },
+            'MCP session capacity reached with no evictable session; rejecting initialize',
+          );
+          res.status(503).json({
+            jsonrpc: '2.0',
+            error: { code: -32000, message: 'Server at session capacity. Try again later.' },
+            id: null,
+          });
+          return;
+        }
       }
 
       const transport = new StreamableHTTPServerTransport({
@@ -296,6 +512,7 @@ export function createStreamableHttpHandler(
       await transport.handleRequest(req, res, req.body);
 
       if (transport.sessionId) {
+        sessionsCreated += 1;
         sessions.set(transport.sessionId, { server, transport, lastActivity: Date.now() });
         const sid = transport.sessionId;
         transport.onclose = () => {
@@ -321,6 +538,7 @@ export function createStreamableHttpHandler(
 
   const cleanup = async (): Promise<void> => {
     clearInterval(cleanupTimer);
+    unregisterStats();
     const closers = [...sessions.values()].map(async (session) => {
       try {
         await Promise.resolve(session.server.close());
@@ -330,7 +548,7 @@ export function createStreamableHttpHandler(
     await Promise.allSettled(closers);
   };
 
-  return { handler, cleanup };
+  return { handler, cleanup, getStats };
 }
 
 /**
@@ -348,35 +566,93 @@ export function createStreamableHttpHandler(
 export function createSseHandlers(
   backend: LocalBackend,
   messagesPath = '/messages',
-  opts: { maxSessions?: number; host?: string; port?: number } = {},
+  opts: {
+    maxSessions?: number;
+    host?: string;
+    port?: number;
+    /** Override `GITNEXUS_MCP_SESSION_TTL_MS` (tests). */
+    sessionTtlMs?: number;
+    /** Override `GITNEXUS_MCP_SESSION_SWEEP_MS` (tests). */
+    sweepIntervalMs?: number;
+  } = {},
 ): {
   sseHandler: (req: Request, res: Response) => Promise<void>;
   messageHandler: (req: Request, res: Response) => Promise<void>;
   cleanup: () => Promise<void>;
+  getStats: () => McpSessionStats;
 } {
-  const maxSessions = opts.maxSessions ?? MAX_SESSIONS;
+  const limits = resolveMcpSessionLimits();
+  const maxSessions = opts.maxSessions ?? limits.maxSessions;
+  const sessionTtlMs = opts.sessionTtlMs ?? limits.sessionTtlMs;
+  const sweepIntervalMs = opts.sweepIntervalMs ?? limits.sweepIntervalMs;
   // DNS-rebinding protection (Host-header allowlist) when the bind host is known.
   const dnsRebinding = dnsRebindingOptions(opts.host, opts.port);
   const sseSessions = new Map<string, SSESession>();
-  const cleanupTimer = startIdleSweep(sseSessions, SESSION_TTL_MS, CLEANUP_INTERVAL_MS);
+  let sessionsCreated = 0;
+  let evictions = 0;
+  let idleEvictions = 0;
+  let capacityRejections = 0;
+
+  const getStats = (): McpSessionStats => ({
+    sessions: sseSessions.size,
+    maxSessions,
+    sessionTtlMs,
+    sessionsCreated,
+    evictions,
+    idleEvictions,
+    capacityRejections,
+  });
+  const unregisterStats = registerStatsReader('sse', getStats);
+  const cleanupTimer = startIdleSweep(sseSessions, sessionTtlMs, sweepIntervalMs, () => {
+    idleEvictions += 1;
+  });
 
   const sseHandler = async (req: Request, res: Response): Promise<void> => {
-    // Cap concurrent SSE sessions — mirrors the streamable handler's MAX_SESSIONS
-    // guard so a flood of held-open GET /sse connections cannot allocate unbounded
-    // Server instances before the idle sweep reclaims them.
+    // Cap concurrent SSE sessions — mirrors the streamable handler's cap so a
+    // flood of held-open GET /sse connections cannot allocate unbounded Server
+    // instances before the idle sweep reclaims them. At the cap we reclaim the
+    // least-recently-active stream instead of rejecting the new client.
     if (sseSessions.size >= maxSessions) {
-      res.status(503).json({
-        jsonrpc: '2.0',
-        error: { code: -32000, message: 'Server at session capacity. Try again later.' },
-        id: null,
-      });
-      return;
+      const victim = takeLeastRecentlyUsedSession(sseSessions);
+      if (victim) {
+        evictions += 1;
+        logger.warn(
+          {
+            sessionId: victim.id,
+            idleMs: victim.idleMs,
+            sessions: sseSessions.size,
+            maxSessions,
+          },
+          'MCP SSE session capacity reached; evicted least-recently-used session',
+        );
+        try {
+          await victim.session.server.close();
+        } catch {}
+        try {
+          await victim.session.transport.close();
+        } catch {}
+      }
+
+      if (sseSessions.size >= maxSessions) {
+        capacityRejections += 1;
+        logger.error(
+          { sessions: sseSessions.size, maxSessions },
+          'MCP SSE session capacity reached with no evictable session; rejecting connection',
+        );
+        res.status(503).json({
+          jsonrpc: '2.0',
+          error: { code: -32000, message: 'Server at session capacity. Try again later.' },
+          id: null,
+        });
+        return;
+      }
     }
 
     // SSEServerTransport(endpoint, res, options): endpoint is the path clients POST to.
     const transport = new SSEServerTransport(messagesPath, res, dnsRebinding);
     const server = createMCPServer(backend);
 
+    sessionsCreated += 1;
     sseSessions.set(transport.sessionId, { server, transport, lastActivity: Date.now() });
 
     transport.onclose = () => {
@@ -419,6 +695,7 @@ export function createSseHandlers(
 
   const cleanup = async (): Promise<void> => {
     clearInterval(cleanupTimer);
+    unregisterStats();
     const closers = [...sseSessions.values()].map(async ({ server }) => {
       try {
         await Promise.resolve(server.close());
@@ -428,7 +705,7 @@ export function createSseHandlers(
     await Promise.allSettled(closers);
   };
 
-  return { sseHandler, messageHandler, cleanup };
+  return { sseHandler, messageHandler, cleanup, getStats };
 }
 
 /**
@@ -510,6 +787,13 @@ export async function startMcpHttpServer(
   // Health check — no auth required; safe to expose for probes and orchestrators.
   app.get('/health', (_req: Request, res: Response) => {
     res.json({ status: 'ok' });
+  });
+
+  // Session metrics for orchestrators/monitoring. No auth (same as /health):
+  // counts are operational metadata, not repository content.
+  app.get('/stats', (_req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.json(getMcpSessionStats());
   });
 
   // Streamable HTTP (modern MCP clients) at POST /mcp.

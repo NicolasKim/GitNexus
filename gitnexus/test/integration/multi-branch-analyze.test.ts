@@ -232,4 +232,104 @@ describe('multi-branch analyze (#2106)', () => {
       await tmp.cleanup();
     }
   }, 180_000);
+
+  it('seeds a changed feature branch from the primary index without rewriting it', async () => {
+    const tmp = await createTempDir('gitnexus-test-');
+    const repo = tmp.dbPath;
+    try {
+      git(['init'], repo);
+      await fs.writeFile(path.join(repo, 'a.ts'), 'export const a = 1;\n');
+      git(['add', '-A'], repo);
+      commit(repo, 'a');
+      git(['branch', '-M', 'main'], repo);
+      const mainCommit = git(['rev-parse', 'HEAD'], repo);
+
+      const { runFullAnalysis } = await import('../../src/core/run-analyze.js');
+      await runFullAnalysis(repo, {}, { onProgress: () => {} });
+      const flat = getStoragePaths(repo);
+      const flatLbug = await fs.readFile(flat.lbugPath);
+
+      git(['checkout', '-b', 'feature/x'], repo);
+      await fs.writeFile(path.join(repo, 'b.ts'), 'export const b = 2;\n');
+      git(['add', '-A'], repo);
+      commit(repo, 'b');
+      const featureCommit = git(['rev-parse', 'HEAD'], repo);
+
+      const logs: string[] = [];
+      await runFullAnalysis(
+        repo,
+        { branch: 'feature/x' },
+        { onProgress: () => {}, onLog: (message) => logs.push(message) },
+      );
+
+      expect(logs.some((message) => message.includes('Seeding branch index'))).toBe(true);
+      expect(logs.some((message) => message.includes('unchanged file rows preserved'))).toBe(true);
+      expect((await fs.readFile(flat.lbugPath)).equals(flatLbug)).toBe(true);
+      const flatMeta = await loadMeta(flat.storagePath);
+      expect(flatMeta?.branch).toBe('main');
+      expect(flatMeta?.lastCommit).toBe(mainCommit);
+
+      const branchDir = path.dirname(getStoragePaths(repo, 'feature/x').lbugPath);
+      const branchMeta = await loadMeta(branchDir);
+      expect(branchMeta?.branch).toBe('feature/x');
+      expect(branchMeta?.lastCommit).toBe(featureCommit);
+      expect(branchMeta?.fileHashes).toHaveProperty('a.ts');
+      expect(branchMeta?.fileHashes).toHaveProperty('b.ts');
+
+      const entries = await listRegisteredRepos();
+      const entry = entries.find((e) => path.resolve(e.path) === path.resolve(repo));
+      expect(entry?.branch).toBe('main');
+      expect(entry?.branches?.map((b) => b.branch)).toEqual(['feature/x']);
+    } finally {
+      await tmp.cleanup();
+    }
+  }, 180_000);
+
+  it('registers a feature branch that has no commits of its own', async () => {
+    const tmp = await createTempDir('gitnexus-test-');
+    const repo = tmp.dbPath;
+    try {
+      git(['init'], repo);
+      await fs.writeFile(path.join(repo, 'a.ts'), 'export const a = 1;\n');
+      git(['add', '-A'], repo);
+      commit(repo, 'a');
+      git(['branch', '-M', 'main'], repo);
+      const mainCommit = git(['rev-parse', 'HEAD'], repo);
+
+      const { runFullAnalysis } = await import('../../src/core/run-analyze.js');
+      await runFullAnalysis(repo, {}, { onProgress: () => {} });
+      const flatLbug = await fs.readFile(getStoragePaths(repo).lbugPath);
+
+      git(['checkout', '-b', 'feature/same'], repo);
+      expect(git(['rev-parse', 'HEAD'], repo)).toBe(mainCommit);
+
+      const logs: string[] = [];
+      const result = await runFullAnalysis(
+        repo,
+        { branch: 'feature/same' },
+        { onProgress: () => {}, onLog: (message) => logs.push(message) },
+      );
+
+      expect(result.alreadyUpToDate).toBeUndefined();
+      expect(logs.some((message) => message.includes('Seeding branch index'))).toBe(true);
+      expect(logs.some((message) => message.includes('unchanged file rows preserved'))).toBe(true);
+      expect((await fs.readFile(getStoragePaths(repo).lbugPath)).equals(flatLbug)).toBe(true);
+      const flatMeta = await loadMeta(getStoragePaths(repo).storagePath);
+      expect(flatMeta?.lastCommit).toBe(mainCommit);
+      expect(flatMeta?.branch).toBe('main');
+
+      const branchMeta = await loadMeta(
+        path.dirname(getStoragePaths(repo, 'feature/same').lbugPath),
+      );
+      expect(branchMeta?.branch).toBe('feature/same');
+      expect(branchMeta?.lastCommit).toBe(mainCommit);
+      expect(branchMeta?.fileHashes).toHaveProperty('a.ts');
+
+      const entries = await listRegisteredRepos();
+      const entry = entries.find((e) => path.resolve(e.path) === path.resolve(repo));
+      expect(entry?.branches?.map((b) => b.branch)).toEqual(['feature/same']);
+    } finally {
+      await tmp.cleanup();
+    }
+  }, 180_000);
 });

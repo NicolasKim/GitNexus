@@ -96,23 +96,40 @@ describe.each(HOOKS)('hooks e2e ($name)', ({ name, path: hookPath }) => {
         JSON.stringify({ lastCommit: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', stats: {} }),
       );
 
-      const result = runHook(
-        hookPath,
-        {
-          hook_event_name: 'PostToolUse',
-          tool_name: 'Bash',
-          tool_input: { command: 'git commit -m "test"' },
-          tool_output: { exit_code: 0 },
-          cwd: tmpDir,
-        },
-        tmpDir,
-        { env: { ...process.env, GITNEXUS_INVOCATION: 'pnpm' } },
+      // Pin the probed version: pnpm < 10.2 correctly omits --allow-build.
+      const binDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gitnexus-pnpm-path-'));
+      const launcher = path.join(binDir, process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm');
+      fs.writeFileSync(
+        launcher,
+        process.platform === 'win32' ? '@echo 10.2.0\r\n' : '#!/bin/sh\nprintf "10.2.0\\n"\n',
+        { mode: 0o755 },
       );
+      try {
+        const result = runHook(
+          hookPath,
+          {
+            hook_event_name: 'PostToolUse',
+            tool_name: 'Bash',
+            tool_input: { command: 'git commit -m "test"' },
+            tool_output: { exit_code: 0 },
+            cwd: tmpDir,
+          },
+          tmpDir,
+          {
+            env: {
+              ...envWithPath([binDir, process.env.PATH || ''].join(path.delimiter)),
+              GITNEXUS_INVOCATION: 'pnpm',
+            },
+          },
+        );
 
-      const output = parseHookOutput(result.stdout);
-      expect(output).not.toBeNull();
-      expect(output!.additionalContext).toContain('--allow-build=@ladybugdb/core');
-      expect(output!.additionalContext).toContain('gitnexus@latest analyze');
+        const output = parseHookOutput(result.stdout);
+        expect(output).not.toBeNull();
+        expect(output!.additionalContext).toContain('--allow-build=@ladybugdb/core');
+        expect(output!.additionalContext).toContain('gitnexus@latest analyze');
+      } finally {
+        fs.rmSync(binDir, { recursive: true, force: true });
+      }
     });
 
     it('auto-detects a PATH-installed gitnexus and suggests `gitnexus analyze` (no npx)', () => {

@@ -411,6 +411,23 @@ Most `analyze` knobs are also CLI flags (`--workers`, `--worker-timeout`, `--max
 </details>
 
 <details>
+<summary><strong>MCP HTTP session limits</strong></summary>
+
+`gitnexus mcp --http` and `gitnexus serve` track one **logical session** per MCP client, independent of TCP connections. A session is released only by the client's `DELETE` (MCP session termination) or by the idle sweep; clients that exit without `DELETE` (crashed IDE, dropped network, some CLI wrappers) leave their session behind until it expires. When the table is full, `initialize` used to fail with `503 Server at session capacity. Try again later.` until a restart.
+
+At the cap the server now evicts the **least-recently-active** session instead of rejecting the new client; only a cap with no evictable session (for example an explicit `0`) still returns 503. Every eviction and rejection is logged, and `GET /api/mcp/stats` exposes live counts and counters.
+
+| Variable                            | Default    | Effect                                                                                                                                 |
+| ----------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `GITNEXUS_MCP_MAX_SESSIONS`         | `1000`     | Maximum live sessions. At the cap, the least-recently-active session is evicted (LRU) to admit a new `initialize`.                     |
+| `GITNEXUS_MCP_SESSION_TTL_MS`       | `14400000` | Idle TTL in milliseconds (4 hours). Expired sessions are closed by the sweep. Lower it (e.g. `3600000`) when clients routinely abandon sessions. |
+| `GITNEXUS_MCP_SESSION_SWEEP_MS`     | `300000`   | How often the idle sweep runs, in milliseconds.                                                                                        |
+
+`GET /api/mcp/stats` returns `totalSessions`, plus per-transport (`streamable`, `sse`) `sessions`, `sessionsCreated`, `evictions`, `idleEvictions`, and `capacityRejections`. The dedicated `gitnexus mcp --http` server exposes the same payload at `GET /stats`. Alert on `sessions` approaching `maxSessions`; a rising `evictions` count means clients are not terminating their sessions.
+
+</details>
+
+<details>
 <summary><strong><code>gitnexus uninstall</code></strong></summary>
 
 `gitnexus uninstall` reverses `gitnexus setup` — it removes the GitNexus MCP entries, hooks, and skill directories it added to each detected editor. Skill directories are identified **by bundled gitnexus skill name** (e.g. `gitnexus-cli/`), so if you customized files inside an installed skill directory, back them up first. It is a dry-run preview by default and prints the exact paths it would remove; pass `--force` to apply. Per-repo indexes (`gitnexus clean --all`) and the global npm package (`npm uninstall -g gitnexus`) are left for you to remove.

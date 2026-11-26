@@ -49,6 +49,7 @@ import {
 import {
   getStoragePaths,
   resolveBranchPlacement,
+  seedBranchIndexFromPrimary,
   saveMeta,
   loadMeta,
   ensureGitNexusIgnored,
@@ -632,6 +633,29 @@ export async function runFullAnalysis(
   } catch (err) {
     const code = (err as NodeJS.ErrnoException)?.code;
     log(`Metadata reconciliation failed (non-critical${code ? `, ${code}` : ''}); continuing.`);
+  }
+
+  // Feature-branch slots start empty, which would wipe and rebuild the whole
+  // graph. When the primary index is a finished incremental-eligible copy,
+  // seed the empty slot from it first. `lastCommit` is cleared so a branch
+  // that shares the primary HEAD still runs (and gets registered) instead of
+  // taking the already-up-to-date short circuit below. `--force` and
+  // `--repair-fts` keep the previous full/repair behavior.
+  if (placement.branch && !options.force && !options.repairFts) {
+    const flatMeta = await loadMeta(storagePath);
+    const seeded = await seedBranchIndexFromPrimary(repoPath, placement.branch, {
+      pdgMismatch: pdgModeMismatch(flatMeta?.pdg, options),
+      cjkMismatch: cjkSegmentationModeMismatch(
+        flatMeta?.cjkSegmentation,
+        getSearchFTSCjkSegmentation(),
+      ),
+    });
+    if (seeded) {
+      log(
+        `Seeding branch index for "${placement.branch}" from the primary index; ` +
+          'unchanged files keep their graph rows and embeddings.',
+      );
+    }
   }
 
   const existingMeta = await loadMeta(metaDir);

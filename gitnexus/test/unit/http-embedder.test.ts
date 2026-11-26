@@ -251,16 +251,20 @@ describe('HTTP embedding backend', () => {
         'fetch',
         vi
           .fn()
-          .mockResolvedValueOnce(makeResp(128))
-          .mockResolvedValueOnce(makeResp(128))
+          .mockResolvedValueOnce(makeResp(64))
+          .mockResolvedValueOnce(makeResp(64))
           .mockResolvedValueOnce(makeResp(14)),
       );
 
       const { embedBatch } = await import('../../src/core/embeddings/embedder.js');
-      const results = await embedBatch(Array.from({ length: 270 }, (_, i) => `text ${i}`));
+      const texts = Array.from({ length: 142 }, (_, i) => `text ${i}`);
+      const results = await embedBatch(texts);
 
       expect(fetch).toHaveBeenCalledTimes(3);
-      expect(results).toHaveLength(270);
+      expect(results).toHaveLength(142);
+      const inputs = (fetch as any).mock.calls.map((call: any) => JSON.parse(call[1].body).input);
+      expect(inputs.map((input: string[]) => input.length)).toEqual([64, 64, 14]);
+      expect(inputs.flat()).toEqual(texts);
     });
 
     it('forwards dimensions in every batch when splitting large inputs', async () => {
@@ -277,16 +281,16 @@ describe('HTTP embedding backend', () => {
         'fetch',
         vi
           .fn()
-          .mockResolvedValueOnce(makeResp(128))
-          .mockResolvedValueOnce(makeResp(128))
+          .mockResolvedValueOnce(makeResp(64))
+          .mockResolvedValueOnce(makeResp(64))
           .mockResolvedValueOnce(makeResp(14)),
       );
 
       const { embedBatch } = await import('../../src/core/embeddings/embedder.js');
-      const results = await embedBatch(Array.from({ length: 270 }, (_, i) => `text ${i}`));
+      const results = await embedBatch(Array.from({ length: 142 }, (_, i) => `text ${i}`));
 
       expect(fetch).toHaveBeenCalledTimes(3);
-      expect(results).toHaveLength(270);
+      expect(results).toHaveLength(142);
 
       // Verify dimensions is sent in ALL batch requests
       const body0 = JSON.parse((fetch as any).mock.calls[0][1].body);

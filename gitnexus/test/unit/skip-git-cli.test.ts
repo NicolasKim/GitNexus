@@ -125,6 +125,8 @@ describe('--skip-git CLI flag', () => {
       ...process.env,
       HOME: gitnexusHome,
       GITNEXUS_HOME: gitnexusHome,
+      // This test checks ignore handling, not extension installation over the network.
+      GITNEXUS_LBUG_EXTENSION_INSTALL: 'load-only',
     };
 
     try {

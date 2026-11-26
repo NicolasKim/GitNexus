@@ -9,12 +9,20 @@
  */
 
 import type { Express, Request, Response } from 'express';
-import { createStreamableHttpHandler } from '../mcp/http-transport.js';
+import { createStreamableHttpHandler, getMcpSessionStats } from '../mcp/http-transport.js';
 import type { LocalBackend } from '../mcp/local/local-backend.js';
 import { logger } from '../core/logger.js';
 
 export function mountMCPEndpoints(app: Express, backend: LocalBackend): () => Promise<void> {
   const { handler, cleanup } = createStreamableHttpHandler(backend);
+
+  // Read-only observability for the session table. Sessions are the resource
+  // that saturates under abandoned clients (see http-transport.ts), so expose
+  // the live count/counters to monitoring instead of inferring them from 503s.
+  app.get('/api/mcp/stats', (_req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.json(getMcpSessionStats());
+  });
 
   app.all('/api/mcp', (req: Request, res: Response) => {
     void handler(req, res).catch((err: unknown) => {

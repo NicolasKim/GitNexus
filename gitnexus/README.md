@@ -461,6 +461,18 @@ Three env vars expose the pool's resilience layers (respawn budget, cumulative-t
 | `GITNEXUS_WORKER_MAX_CUMULATIVE_TIMEOUT_MS`     | `5 × subBatchTimeoutMs` | Total retry wall-time budget per job before quarantining. Bounds exponentially-growing retry waits.                   |
 | `GITNEXUS_WORKER_CONSECUTIVE_FAILURE_THRESHOLD` | `max(3, poolSize)`      | Per-slot consecutive deaths before the pool's circuit breaker trips. After tripping, dispatches require a fresh pool. |
 
+### MCP HTTP session limits
+
+`gitnexus mcp --http` and `gitnexus serve` track one logical session per MCP client. Sessions are only released by the client's `DELETE` or by the idle sweep, so clients that disconnect without terminating (crashed IDE, dropped network) accumulate until the cap. At the cap the server evicts the least-recently-active session instead of returning `503 Server at session capacity`; evictions and rejections are logged.
+
+| Variable                        | Default    | Effect                                                                                                               |
+| ------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------- |
+| `GITNEXUS_MCP_MAX_SESSIONS`     | `1000`     | Maximum live sessions. At the cap, the least-recently-active session is evicted to admit a new `initialize`.         |
+| `GITNEXUS_MCP_SESSION_TTL_MS`   | `14400000` | Idle TTL in milliseconds (4 hours). Lower it when clients routinely abandon sessions without `DELETE`.               |
+| `GITNEXUS_MCP_SESSION_SWEEP_MS` | `300000`   | How often the idle sweep runs, in milliseconds.                                                                      |
+
+`GET /api/mcp/stats` exposes `totalSessions` and per-transport counters (`sessionsCreated`, `evictions`, `idleEvictions`, `capacityRejections`); the dedicated `gitnexus mcp --http` server exposes the same payload at `GET /stats`.
+
 ### Graph cleanup tuning
 
 After scope resolution, analyze prunes inert block-local value symbols (a function-local `const`/`let`/`var` that ends up with only its structural `File→DEFINES` edge) to keep the graph focused on cross-symbol relationships. Module/file-scope symbols, class members, and any local with a real edge are always kept.

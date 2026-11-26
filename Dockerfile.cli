@@ -10,20 +10,22 @@ ARG NPM_REGISTRY=https://registry.npmmirror.com
 # -- Builder -----------------------------------------------------------
 # Native modules (tree-sitter-*, onnxruntime-node, node-gyp builds for
 # tree-sitter-proto / tree-sitter-swift) require python3 + a C/C++ toolchain.
-# node:22-bookworm-slim
-FROM node:22-bookworm-slim@sha256:9f6d5975c7dca860947d3915877f85607946403fc55349f39b4bc3688448bb6e AS builder
+# Deploy host cannot fetch Docker Hub blobs: mirrors redirect to Cloudflare /
+# CloudFront (104.x) and those connections time out. Compose injects the Node 22
+# bookworm image already on the host (node:22-bookworm-slim, v22.23.1) as node-base.
+FROM node-base AS builder
 ARG NPM_VERSION
 ARG NPM_REGISTRY
 
 WORKDIR /app
 
-RUN npx --yes npm@${NPM_VERSION} install -g npm@${NPM_VERSION}
-
-# Reduce ECONNRESET failures during remote docker compose build.
+# npx 拉 npm@NPM_VERSION 默认走 registry.npmjs.org；172 访问会超时，必须先切镜像。
 RUN npm config set registry "${NPM_REGISTRY}" \
     && npm config set fetch-retries 5 \
     && npm config set fetch-retry-mintimeout 20000 \
-    && npm config set fetch-retry-maxtimeout 120000
+    && npm config set fetch-retry-maxtimeout 120000 \
+    && NPM_CONFIG_REGISTRY="${NPM_REGISTRY}" npx --yes npm@${NPM_VERSION} install -g npm@${NPM_VERSION} \
+    && npm config set registry "${NPM_REGISTRY}"
 
 # apt mirror: deb.debian.org:80 unreachable from target network -> Aliyun mirror
 RUN sed -i 's|http://deb\.debian\.org/debian|http://mirrors.aliyun.com/debian|g; s|http://security\.debian\.org/debian-security|http://mirrors.aliyun.com/debian-security|g' /etc/apt/sources.list /etc/apt/sources.list.d/debian.sources 2>/dev/null; true
@@ -61,8 +63,7 @@ RUN npm prune --omit=dev --prefix gitnexus
 RUN npm run postinstall --prefix gitnexus
 
 # -- Runtime -----------------------------------------------------------
-# node:22-bookworm-slim
-FROM node:22-bookworm-slim@sha256:9f6d5975c7dca860947d3915877f85607946403fc55349f39b4bc3688448bb6e AS runtime
+FROM node-base AS runtime
 
 # apt mirror: deb.debian.org:80 unreachable from target network -> Aliyun mirror
 RUN sed -i 's|http://deb\.debian\.org/debian|http://mirrors.aliyun.com/debian|g; s|http://security\.debian\.org/debian-security|http://mirrors.aliyun.com/debian-security|g' /etc/apt/sources.list /etc/apt/sources.list.d/debian.sources 2>/dev/null; true

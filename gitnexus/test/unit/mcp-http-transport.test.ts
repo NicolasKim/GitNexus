@@ -26,8 +26,13 @@ import {
   isLoopbackOrigin,
   computeAllowedHosts,
   resolveAuthToken,
+  resolveMcpSessionLimits,
   startMcpHttpServer,
   startIdleSweep,
+  DEFAULT_MCP_MAX_SESSIONS,
+  DEFAULT_MCP_SESSION_SWEEP_MS,
+  DEFAULT_MCP_SESSION_TTL_MS,
+  getMcpSessionStats,
 } from '../../src/mcp/http-transport.js';
 import {
   createMCPServer,
@@ -80,6 +85,41 @@ async function waitFor(predicate: () => boolean, timeoutMs = 500): Promise<void>
   while (!predicate() && Date.now() - start < timeoutMs) {
     await new Promise((r) => setTimeout(r, 10));
   }
+}
+
+/**
+ * POST an initialize request and resolve as soon as the response headers
+ * arrive, then drop the body stream. A successful StreamableHTTP initialize
+ * may answer with an SSE stream that stays open; the session itself is what
+ * these tests care about, not the response body.
+ */
+function initializeSession(
+  port: number,
+  id: number,
+): Promise<{ status: number; sessionId: string | undefined }> {
+  return new Promise((resolve, reject) => {
+    const req = http.request(
+      {
+        hostname: '127.0.0.1',
+        port,
+        path: '/mcp',
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json, text/event-stream',
+        },
+      },
+      (res) => {
+        const header = res.headers['mcp-session-id'];
+        const sessionId = typeof header === 'string' ? header : undefined;
+        res.destroy();
+        resolve({ status: res.statusCode ?? 0, sessionId });
+      },
+    );
+    req.on('error', reject);
+    req.write(JSON.stringify(validInitialize(id)));
+    req.end();
+  });
 }
 
 /** A schema-complete JSON-RPC initialize request (passes the SDK isInitializeRequest). */
@@ -267,6 +307,21 @@ describe('startMcpHttpServer', () => {
     });
 
     expect(JSON.parse(body)).toEqual({ status: 'ok' });
+  });
+
+  it('GET /stats returns session metrics', async () => {
+    const { port, server, cleanup } = await startOnFreePort();
+    servers.push({ server, cleanup });
+
+    const res = await request(port, 'GET', '/stats');
+
+    expect(res.status).toBe(200);
+    expect(String(res.headers['cache-control'] ?? '')).toContain('no-store');
+    expect(JSON.parse(res.body)).toMatchObject({
+      totalSessions: expect.any(Number),
+      streamable: { maxSessions: expect.any(Number) },
+      sse: { maxSessions: expect.any(Number) },
+    });
   });
 
   it('POST /mcp without auth token returns 401 when --auth-token is configured', async () => {
@@ -550,6 +605,53 @@ describe('createStreamableHttpHandler', () => {
     expect(res._status).toBe(400);
     await cleanup();
   });
+
+  it('evicts the least-recently-active session at the cap instead of returning 503', async () => {
+    const backend = createMockBackend();
+    const { handler, cleanup, getStats } = createStreamableHttpHandler(backend as never, {
+      maxSessions: 1,
+      sessionTtlMs: 60_000,
+      sweepIntervalMs: 60_000,
+    });
+
+    const app = express();
+    app.use(express.json());
+    app.all('/mcp', (req, res) => void handler(req, res).catch(() => {}));
+    const { port, close } = await listen(app);
+
+    const first = await initializeSession(port, 1);
+    expect(first.status).toBe(200);
+    expect(first.sessionId).toBeTruthy();
+    expect(getStats()).toMatchObject({ sessions: 1, sessionsCreated: 1, evictions: 0 });
+
+    const second = await initializeSession(port, 2);
+    expect(second.status).toBe(200);
+    expect(second.sessionId).toBeTruthy();
+    expect(second.sessionId).not.toBe(first.sessionId);
+    expect(getStats()).toMatchObject({
+      sessions: 1,
+      sessionsCreated: 2,
+      evictions: 1,
+      capacityRejections: 0,
+    });
+
+    // The evicted session must behave like any other unknown session id.
+    const stale = await request(
+      port,
+      'POST',
+      '/mcp',
+      {
+        'Content-Type': 'application/json',
+        Accept: 'application/json, text/event-stream',
+        'mcp-session-id': first.sessionId ?? '',
+      },
+      JSON.stringify({ jsonrpc: '2.0', method: 'tools/list', id: 3, params: {} }),
+    );
+    expect(stale.status).toBe(404);
+
+    await close();
+    await cleanup();
+  });
 });
 
 // ─── createSseHandlers ────────────────────────────────────────────────
@@ -642,6 +744,7 @@ describe('mountMCPEndpoints', () => {
     const backend = createMockBackend();
     const mockApp = {
       all: vi.fn(),
+      get: vi.fn(),
     };
 
     const cleanup = mountMCPEndpoints(mockApp as never, backend as never);
@@ -649,30 +752,141 @@ describe('mountMCPEndpoints', () => {
     expect(typeof cleanup).toBe('function');
   });
 
-  it('registers the /api/mcp route', () => {
+  it('registers the /api/mcp and /api/mcp/stats routes', () => {
     const backend = createMockBackend();
     const allCalls: Array<[string, ...unknown[]]> = [];
+    const getCalls: Array<[string, ...unknown[]]> = [];
     const mockApp = {
       all: vi.fn().mockImplementation((path: string, ...args: unknown[]) => {
         allCalls.push([path, ...args]);
+      }),
+      get: vi.fn().mockImplementation((path: string, ...args: unknown[]) => {
+        getCalls.push([path, ...args]);
       }),
     };
 
     mountMCPEndpoints(mockApp as never, backend as never);
 
-    const registeredPaths = allCalls.map(([path]) => path);
-    expect(registeredPaths).toContain('/api/mcp');
+    expect(allCalls.map(([path]) => path)).toContain('/api/mcp');
+    expect(getCalls.map(([path]) => path)).toContain('/api/mcp/stats');
   });
 
   it('cleanup function resolves without throwing', async () => {
     const backend = createMockBackend();
     const mockApp = {
       all: vi.fn(),
+      get: vi.fn(),
     };
 
     const cleanup = mountMCPEndpoints(mockApp as never, backend as never);
 
     await expect(cleanup()).resolves.not.toThrow();
+  });
+
+  it('serves live session stats at GET /api/mcp/stats', async () => {
+    const backend = createMockBackend();
+    const app = express();
+    const cleanup = mountMCPEndpoints(app, backend as never);
+    const { port, close } = await listen(app);
+
+    const res = await request(port, 'GET', '/api/mcp/stats');
+
+    expect(res.status).toBe(200);
+    expect(String(res.headers['cache-control'] ?? '')).toContain('no-store');
+    expect(JSON.parse(res.body)).toMatchObject({
+      totalSessions: expect.any(Number),
+      streamable: {
+        sessions: expect.any(Number),
+        maxSessions: expect.any(Number),
+        sessionsCreated: expect.any(Number),
+        evictions: expect.any(Number),
+        idleEvictions: expect.any(Number),
+        capacityRejections: expect.any(Number),
+      },
+      sse: {
+        sessions: expect.any(Number),
+      },
+    });
+
+    await close();
+    await cleanup();
+  });
+});
+
+// ─── Session limit configuration ──────────────────────────────────────
+
+describe('resolveMcpSessionLimits', () => {
+  it('should default idle session TTL to 4 hours', () => {
+    expect(DEFAULT_MCP_SESSION_TTL_MS).toBe(14_400_000);
+    expect(resolveMcpSessionLimits({} as NodeJS.ProcessEnv).sessionTtlMs).toBe(14_400_000);
+  });
+
+  it('reads positive integer env overrides', () => {
+    const limits = resolveMcpSessionLimits({
+      GITNEXUS_MCP_MAX_SESSIONS: '12',
+      GITNEXUS_MCP_SESSION_TTL_MS: '3456',
+      GITNEXUS_MCP_SESSION_SWEEP_MS: '789',
+    } as NodeJS.ProcessEnv);
+
+    expect(limits).toEqual({ maxSessions: 12, sessionTtlMs: 3456, sweepIntervalMs: 789 });
+  });
+
+  it('falls back to defaults for unset, zero, or non-numeric values', () => {
+    const limits = resolveMcpSessionLimits({
+      GITNEXUS_MCP_MAX_SESSIONS: '0',
+      GITNEXUS_MCP_SESSION_TTL_MS: 'not-a-number',
+      GITNEXUS_MCP_SESSION_SWEEP_MS: '-5',
+    } as NodeJS.ProcessEnv);
+
+    expect(limits).toEqual({
+      maxSessions: DEFAULT_MCP_MAX_SESSIONS,
+      sessionTtlMs: DEFAULT_MCP_SESSION_TTL_MS,
+      sweepIntervalMs: DEFAULT_MCP_SESSION_SWEEP_MS,
+    });
+  });
+
+  it('applies env overrides to a newly created handler', async () => {
+    const keys = {
+      max: 'GITNEXUS_MCP_MAX_SESSIONS',
+      ttl: 'GITNEXUS_MCP_SESSION_TTL_MS',
+      sweep: 'GITNEXUS_MCP_SESSION_SWEEP_MS',
+    } as const;
+    const saved = Object.entries(keys).map(([, key]) => [key, process.env[key]] as const);
+    process.env[keys.max] = '7';
+    process.env[keys.ttl] = '1234';
+    process.env[keys.sweep] = '567';
+
+    try {
+      const backend = createMockBackend();
+      const { cleanup, getStats } = createStreamableHttpHandler(backend as never);
+      expect(getStats()).toMatchObject({
+        maxSessions: 7,
+        sessionTtlMs: 1234,
+      });
+      await cleanup();
+    } finally {
+      for (const [key, value] of saved) {
+        if (value === undefined) delete process.env[key];
+        else process.env[key] = value;
+      }
+    }
+  });
+});
+
+describe('getMcpSessionStats', () => {
+  it('reports live session counts and unregisters on cleanup', async () => {
+    const backend = createMockBackend();
+    const { cleanup } = createStreamableHttpHandler(backend as never, {
+      maxSessions: 2,
+      sessionTtlMs: 60_000,
+      sweepIntervalMs: 60_000,
+    });
+
+    const snapshot = getMcpSessionStats();
+    expect(snapshot.streamable.maxSessions).toBeGreaterThanOrEqual(2);
+    expect(snapshot.streamable.sessions).toBeGreaterThanOrEqual(0);
+
+    await cleanup();
   });
 });
 
