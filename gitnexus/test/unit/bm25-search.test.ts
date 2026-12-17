@@ -2,6 +2,12 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { searchFTSFromLbug, type BM25SearchResult } from '../../src/core/search/bm25-index.js';
 import { FTS_INDEXES } from '../../src/core/search/fts-schema.js';
 
+// Existing FTS/parameterization cases exercise the catalog-unavailable fallback.
+// Catalog caching and pool lifecycle are covered in fts-capabilities.test.ts.
+vi.mock('../../src/core/search/fts-capabilities.js', () => ({
+  getPoolFtsIndexes: vi.fn().mockResolvedValue(null),
+}));
+
 vi.mock('../../src/core/lbug/lbug-adapter.js', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../src/core/lbug/lbug-adapter.js')>();
   return {

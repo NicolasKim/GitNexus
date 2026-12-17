@@ -90,7 +90,7 @@ vi.mock('../../src/core/search/bm25-index.js', () => ({
 }));
 
 vi.mock('../../src/mcp/core/embedder.js', () => ({
-  embedQuery: vi.fn().mockResolvedValue([]),
+  embedQuery: vi.fn().mockResolvedValue(Array.from({ length: 384 }, (_, i) => Number(i === 0))),
   getEmbeddingDims: vi.fn().mockReturnValue(384),
 }));
 
@@ -422,6 +422,8 @@ describe('LocalBackend.callTool', () => {
     platformMocks.isVectorExtensionSupportedByPlatform.mockReturnValue(false);
     (executeQuery as any).mockImplementation(async (_repoId: string, cypher: string) => {
       if (cypher.includes('COUNT(*) AS cnt')) return [{ cnt: 1 }];
+      if (cypher.includes('RETURN e.embedding AS embedding LIMIT 1'))
+        return [{ embedding: Array.from({ length: 384 }, (_, i) => Number(i === 0)) }];
       if (cypher.includes('MATCH (e:CodeEmbedding)')) return [];
       return [];
     });
@@ -459,6 +461,8 @@ describe('LocalBackend.callTool', () => {
     platformMocks.isVectorExtensionSupportedByPlatform.mockReturnValue(true);
     (executeQuery as any).mockImplementation(async (_repoId: string, cypher: string) => {
       if (cypher.includes('COUNT(*) AS cnt')) return [{ cnt: 1 }];
+      if (cypher.includes('RETURN e.embedding AS embedding LIMIT 1'))
+        return [{ embedding: Array.from({ length: 384 }, (_, i) => Number(i === 0)) }];
       return [];
     });
     (executeParameterized as any).mockResolvedValue([]);
@@ -476,6 +480,8 @@ describe('LocalBackend.callTool', () => {
     platformMocks.isVectorExtensionSupportedByPlatform.mockReturnValue(true);
     vi.mocked(executeQuery).mockImplementation(async (_repoId: string, cypher: string) => {
       if (cypher.includes('COUNT(*) AS cnt')) return [{ cnt: 1 }];
+      if (cypher.includes('RETURN e.embedding AS embedding LIMIT 1'))
+        return [{ embedding: Array.from({ length: 384 }, (_, i) => Number(i === 0)) }];
       return [];
     });
     vi.mocked(executeParameterized).mockResolvedValue([]);
@@ -3706,6 +3712,11 @@ describe('LocalBackend.resolveRepo branch scope (#2106)', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
+    // The preceding formatting suite resets every mock. Branch resolution is
+    // tested with healthy keyword search and explicitly disabled embeddings.
+    const { searchFTSFromLbug } = await import('../../src/core/search/bm25-index.js');
+    vi.mocked(searchFTSFromLbug).mockResolvedValue({ results: [], ftsAvailable: true });
+    vi.mocked(executeQuery).mockResolvedValue([{ cnt: 0 }]);
     mkdirSync(path.dirname(branchLbug), { recursive: true });
     writeFileSync(branchLbug, 'stub');
     backend = new LocalBackend();

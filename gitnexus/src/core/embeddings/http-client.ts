@@ -11,6 +11,7 @@
  * via `AbortSignal.timeout` on the underlying fetch.
  */
 
+import { createHash } from 'node:crypto';
 import { CircuitOpenError, ResilientFetchExhaustedError, resilientFetch } from 'gitnexus-shared';
 
 // Tuned for remote Voyage / large-repo embedding (matches 172 production).
@@ -18,7 +19,8 @@ const HTTP_TIMEOUT_MS = 120_000;
 const HTTP_MAX_RETRIES = 2;
 const HTTP_RETRY_BACKOFF_MS = 1_000;
 const HTTP_BATCH_SIZE = 64;
-const DEFAULT_DIMS = 1024;
+export const DEFAULT_HTTP_DIMS = 1024;
+const DEFAULT_DIMS = DEFAULT_HTTP_DIMS;
 const HTTP_BREAKER_KEY = 'embeddings-http';
 
 interface HttpConfig {
@@ -112,17 +114,22 @@ const httpEmbedBatch = async (
   apiKey: string,
   batchIndex = 0,
   dimensions?: number,
+  options: { signal?: AbortSignal; maxAttempts?: number; inputType?: 'query' | 'document' } = {},
 ): Promise<EmbeddingItem[]> => {
-  const isVoyageAi = url.includes('voyageai.com');
+  const hostname = new URL(url).hostname;
+  const isVoyageAi = hostname === 'voyageai.com' || hostname.endsWith('.voyageai.com');
   const requestBody: {
     input: string[];
     model: string;
     dimensions?: number;
     output_dimension?: number;
+    input_type?: 'query' | 'document';
   } = {
     input: batch,
     model,
   };
+  // Voyage retrieval inputs: https://docs.voyageai.com/reference/embeddings-api
+  if (isVoyageAi && options.inputType) requestBody.input_type = options.inputType;
   if (dimensions !== undefined) {
     if (isVoyageAi) {
       requestBody.output_dimension = dimensions;
@@ -131,13 +138,17 @@ const httpEmbedBatch = async (
     }
   }
 
+  const signal = options.signal
+    ? AbortSignal.any([options.signal, AbortSignal.timeout(HTTP_TIMEOUT_MS)])
+    : AbortSignal.timeout(HTTP_TIMEOUT_MS);
   let resp: Response;
   try {
+    signal.throwIfAborted();
     resp = await resilientFetch(
       url,
       {
         method: 'POST',
-        signal: AbortSignal.timeout(HTTP_TIMEOUT_MS),
+        signal,
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${apiKey}`,
@@ -146,7 +157,11 @@ const httpEmbedBatch = async (
       },
       {
         breakerKey: HTTP_BREAKER_KEY,
-        retry: { maxAttempts: HTTP_MAX_RETRIES + 1, baseDelayMs: HTTP_RETRY_BACKOFF_MS },
+        retry: {
+          maxAttempts: options.maxAttempts ?? HTTP_MAX_RETRIES + 1,
+          baseDelayMs: HTTP_RETRY_BACKOFF_MS,
+          ...(options.signal ? { sleep: (ms: number) => abortableDelay(ms, signal) } : {}),
+        },
       },
     );
   } catch (err) {
@@ -193,6 +208,7 @@ const httpEmbedBatch = async (
   }
 
   const data = (await resp.json()) as { data: EmbeddingItem[] };
+  signal.throwIfAborted();
   return data.data;
 };
 
@@ -222,6 +238,7 @@ export const httpEmbed = async (texts: string[]): Promise<Float32Array[]> => {
       config.apiKey,
       batchIndex,
       config.dimensions,
+      { inputType: 'document' },
     );
 
     if (items.length !== batch.length) {
@@ -260,35 +277,122 @@ export const httpEmbed = async (texts: string[]): Promise<Float32Array[]> => {
  * @param text - Query text to embed
  * @returns Embedding vector as number array
  */
-export const httpEmbedQuery = async (text: string): Promise<number[]> => {
+export interface QueryEmbeddingOptions {
+  signal?: AbortSignal;
+}
+
+const abortableDelay = (ms: number, signal: AbortSignal): Promise<void> =>
+  new Promise((resolve, reject) => {
+    signal.throwIfAborted();
+    const timer = setTimeout(() => {
+      signal.removeEventListener('abort', abort);
+      resolve();
+    }, ms);
+    const abort = () => {
+      clearTimeout(timer);
+      signal.removeEventListener('abort', abort);
+      reject(signal.reason);
+    };
+    signal.addEventListener('abort', abort, { once: true });
+  });
+
+const queryCache = new Map<string, { vector: number[]; expiresAt: number }>();
+interface PendingQuery {
+  controller: AbortController;
+  promise: Promise<number[]>;
+  waiters: number;
+}
+const pendingQueries = new Map<string, PendingQuery>();
+
+// Cancellation belongs to each subscriber. Only the last departing subscriber
+// cancels the transport; failures never enter the successful-vector LRU.
+export const httpEmbedQuery = async (
+  text: string,
+  options: QueryEmbeddingOptions = {},
+): Promise<number[]> => {
+  options.signal?.throwIfAborted();
   const config = readConfig();
   if (!config) throw new Error('HTTP embedding not configured');
-
-  const url = `${config.baseUrl}/embeddings`;
-  const items = await httpEmbedBatch(
-    url,
-    [text],
-    config.model,
-    config.apiKey,
-    0,
-    config.dimensions,
-  );
-  if (!items.length) {
-    throw new Error(`Embedding endpoint returned empty response (${safeUrl(url)})`);
-  }
-
-  const embedding = items[0].embedding;
-  // Same dimension checks as httpEmbed — catch mismatches before they
-  // reach the Kuzu FLOAT[N] cast in search queries.
+  const query = text.trim();
   const expected = config.dimensions ?? DEFAULT_DIMS;
-  if (embedding.length !== expected) {
-    const hint = config.dimensions
-      ? 'Update GITNEXUS_EMBEDDING_DIMS to match your model output.'
-      : `Set GITNEXUS_EMBEDDING_DIMS=${embedding.length} to match your model output.`;
-    throw new Error(
-      `Embedding dimension mismatch: endpoint returned ${embedding.length}d vector, ` +
-        `but expected ${expected}d. ${hint}`,
-    );
+  const key = createHash('sha256')
+    .update(JSON.stringify([config.baseUrl, config.model, config.apiKey, expected, 'query', query]))
+    .digest('hex');
+  const cached = queryCache.get(key);
+  if (cached && cached.expiresAt > Date.now()) {
+    queryCache.delete(key);
+    queryCache.set(key, cached);
+    return [...cached.vector];
   }
-  return embedding;
+  queryCache.delete(key);
+
+  let pending = pendingQueries.get(key);
+  if (!pending) {
+    const controller = new AbortController();
+    const entry: PendingQuery = { controller, promise: undefined!, waiters: 0 };
+    entry.promise = (async () => {
+      const items = await httpEmbedBatch(
+        `${config.baseUrl}/embeddings`,
+        [query],
+        config.model,
+        config.apiKey,
+        0,
+        config.dimensions,
+        { signal: controller.signal, maxAttempts: 2, inputType: 'query' },
+      );
+      controller.signal.throwIfAborted();
+      const vector = items?.[0]?.embedding;
+      if (!Array.isArray(vector) || vector.length === 0)
+        throw new Error(`Embedding endpoint returned empty response (${safeUrl(config.baseUrl)})`);
+      if (vector.length !== expected)
+        throw new Error(
+          `Embedding dimension mismatch: endpoint returned ${vector.length}d vector, but expected ${expected}d. Set GITNEXUS_EMBEDDING_DIMS to match your model output.`,
+        );
+      if (!vector.every((value) => typeof value === 'number' && Number.isFinite(value)))
+        throw new Error('Embedding endpoint returned a non-finite vector');
+      queryCache.set(key, { vector: [...vector], expiresAt: Date.now() + 300_000 });
+      while (queryCache.size > 256) queryCache.delete(queryCache.keys().next().value!);
+      return vector;
+    })().finally(() => {
+      if (pendingQueries.get(key) === entry) pendingQueries.delete(key);
+    });
+    pending = entry;
+    pendingQueries.set(key, entry);
+  }
+
+  const shared = pending;
+  shared.waiters++;
+  return new Promise<number[]>((resolve, reject) => {
+    let settled = false;
+    const release = () => {
+      options.signal?.removeEventListener('abort', abort);
+      shared.waiters--;
+      if (shared.waiters === 0 && pendingQueries.get(key) === shared) {
+        pendingQueries.delete(key);
+        shared.controller.abort(new DOMException('No query subscribers remain', 'AbortError'));
+      }
+    };
+    const abort = () => {
+      if (settled) return;
+      settled = true;
+      release();
+      reject(options.signal!.reason);
+    };
+    options.signal?.addEventListener('abort', abort, { once: true });
+    shared.promise.then(
+      (vector) => {
+        if (settled) return;
+        settled = true;
+        release();
+        resolve([...vector]);
+      },
+      (error) => {
+        if (settled) return;
+        settled = true;
+        release();
+        reject(error);
+      },
+    );
+    if (options.signal?.aborted) abort();
+  });
 };

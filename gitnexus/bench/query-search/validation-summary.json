@@ -1,0 +1,420 @@
+{
+  "formatVersion": 1,
+  "date": "2026-11-27",
+  "defaultRanking": "legacy",
+  "checks": {
+    "build": "passed",
+    "typecheck": "passed",
+    "diffWhitespace": "passed",
+    "querySetValidation": "120 cases; six categories of 20"
+  },
+  "fullSuite": {
+    "exitCode": 1,
+    "files": {
+      "failed": 14,
+      "passed": 639,
+      "skipped": 8
+    },
+    "tests": {
+      "failed": 77,
+      "passed": 13629,
+      "skipped": 54
+    },
+    "unhandledErrors": 7,
+    "durationSeconds": 403.31,
+    "notes": "The original complete run did not pass. Do not describe the following targeted reruns as one green full-suite execution."
+  },
+  "targetedReruns": {
+    "environmentFiles": {
+      "filesPassed": 11,
+      "filesFailed": 1,
+      "testsPassed": 369,
+      "testsFailed": 1,
+      "testsSkipped": 3,
+      "note": "Port binding and registry permissions required escalation. Remaining hook case passed when isolated; load/state instability remains."
+    },
+    "isolatedHook": {
+      "passed": 1,
+      "unselected": 200
+    },
+    "pdgModeFlip": {
+      "passed": 20
+    },
+    "calltoolFixtureFix": {
+      "files": 5,
+      "testsPassed": 264,
+      "typecheck": "passed",
+      "note": "Parent/implementation owner verification; corrected legal 384-dimensional probe data and branch mock reset, preserving original ANN/branch assertions."
+    }
+  },
+  "keywordEvaluation": {
+    "sampling": "Each split/ranking ran 60 requests once, warmup 0. First cold request is separate, so warm summaries have 59 rows. These are relevance observations, not latency gates.",
+    "dev": {
+      "legacy": {
+        "ranking": "legacy",
+        "mode": "keyword-only",
+        "corpusSha256": "03ba5f2f1dc6b8238509b6625c74cb28bcf773ab702e3b8797b126816cd75b4b",
+        "index": {
+          "indexedAt": "2026-11-27T01:46:55.727Z",
+          "lastCommit": "ec1e347a0b4b3fd622e7fc711de274d5eaacc30a",
+          "stats": {
+            "files": 1716,
+            "nodes": 19109,
+            "edges": 51761,
+            "communities": 1739,
+            "processes": 300,
+            "embeddings": 0
+          }
+        },
+        "summary": {
+          "queries": 59,
+          "errors": 0,
+          "validationCases": 0,
+          "validationFailures": 0,
+          "elapsedMs": {
+            "p50": 36.892917000000125,
+            "p95": 65.15783299999998
+          },
+          "surfaces": {
+            "processes": {
+              "hitAt5": {
+                "value": 0,
+                "queries": 1
+              },
+              "mrrAt10": {
+                "value": 0,
+                "queries": 1
+              },
+              "falsePositive": {
+                "value": 0,
+                "queries": 10
+              }
+            },
+            "definitions": {
+              "hitAt5": {
+                "value": 0.4375,
+                "queries": 48
+              },
+              "mrrAt10": {
+                "value": 0.3331845238095238,
+                "queries": 48
+              },
+              "falsePositive": {
+                "value": 0,
+                "queries": 10
+              }
+            },
+            "process_symbols": {
+              "hitAt5": {
+                "value": 0,
+                "queries": 1
+              },
+              "mrrAt10": {
+                "value": 0,
+                "queries": 1
+              },
+              "falsePositive": {
+                "value": 0,
+                "queries": 10
+              }
+            }
+          }
+        },
+        "cold": [
+          {
+            "id": "symbol-01@0",
+            "elapsedMs": 422.7615420000002,
+            "scores": {
+              "processes": null,
+              "definitions": {
+                "hitAt5": 1,
+                "mrrAt10": 0.25,
+                "falsePositive": null
+              },
+              "process_symbols": null
+            }
+          }
+        ]
+      },
+      "v2": {
+        "ranking": "v2",
+        "mode": "keyword-only",
+        "corpusSha256": "03ba5f2f1dc6b8238509b6625c74cb28bcf773ab702e3b8797b126816cd75b4b",
+        "index": {
+          "indexedAt": "2026-11-27T01:46:55.727Z",
+          "lastCommit": "ec1e347a0b4b3fd622e7fc711de274d5eaacc30a",
+          "stats": {
+            "files": 1716,
+            "nodes": 19109,
+            "edges": 51761,
+            "communities": 1739,
+            "processes": 300,
+            "embeddings": 0
+          }
+        },
+        "summary": {
+          "queries": 59,
+          "errors": 0,
+          "validationCases": 0,
+          "validationFailures": 0,
+          "elapsedMs": {
+            "p50": 37.74729100000013,
+            "p95": 51.49762499999997
+          },
+          "surfaces": {
+            "processes": {
+              "hitAt5": {
+                "value": 1,
+                "queries": 1
+              },
+              "mrrAt10": {
+                "value": 0.5,
+                "queries": 1
+              },
+              "falsePositive": {
+                "value": 0,
+                "queries": 10
+              }
+            },
+            "definitions": {
+              "hitAt5": {
+                "value": 0.5833333333333334,
+                "queries": 48
+              },
+              "mrrAt10": {
+                "value": 0.46701388888888884,
+                "queries": 48
+              },
+              "falsePositive": {
+                "value": 0,
+                "queries": 10
+              }
+            },
+            "process_symbols": {
+              "hitAt5": {
+                "value": 1,
+                "queries": 1
+              },
+              "mrrAt10": {
+                "value": 0.5,
+                "queries": 1
+              },
+              "falsePositive": {
+                "value": 0,
+                "queries": 10
+              }
+            }
+          }
+        },
+        "cold": [
+          {
+            "id": "symbol-01@0",
+            "elapsedMs": 146.09083399999997,
+            "scores": {
+              "processes": null,
+              "definitions": {
+                "hitAt5": 1,
+                "mrrAt10": 1,
+                "falsePositive": null
+              },
+              "process_symbols": null
+            }
+          }
+        ]
+      }
+    },
+    "test": {
+      "legacy": {
+        "ranking": "legacy",
+        "mode": "keyword-only",
+        "corpusSha256": "03ba5f2f1dc6b8238509b6625c74cb28bcf773ab702e3b8797b126816cd75b4b",
+        "index": {
+          "indexedAt": "2026-11-27T01:46:55.727Z",
+          "lastCommit": "ec1e347a0b4b3fd622e7fc711de274d5eaacc30a",
+          "stats": {
+            "files": 1716,
+            "nodes": 19109,
+            "edges": 51761,
+            "communities": 1739,
+            "processes": 300,
+            "embeddings": 0
+          }
+        },
+        "summary": {
+          "queries": 59,
+          "errors": 0,
+          "validationCases": 2,
+          "validationFailures": 0,
+          "elapsedMs": {
+            "p50": 35.667417000000114,
+            "p95": 61.39279199999987
+          },
+          "surfaces": {
+            "processes": {
+              "hitAt5": {
+                "value": 0.7142857142857143,
+                "queries": 14
+              },
+              "mrrAt10": {
+                "value": 0.5595238095238095,
+                "queries": 14
+              },
+              "falsePositive": {
+                "value": 0,
+                "queries": 8
+              }
+            },
+            "definitions": {
+              "hitAt5": {
+                "value": 0.7714285714285715,
+                "queries": 35
+              },
+              "mrrAt10": {
+                "value": 0.5342857142857143,
+                "queries": 35
+              },
+              "falsePositive": {
+                "value": 0,
+                "queries": 8
+              }
+            },
+            "process_symbols": {
+              "hitAt5": {
+                "value": 0.5714285714285714,
+                "queries": 14
+              },
+              "mrrAt10": {
+                "value": 0.38095238095238093,
+                "queries": 14
+              },
+              "falsePositive": {
+                "value": 0,
+                "queries": 8
+              }
+            }
+          }
+        },
+        "cold": [
+          {
+            "id": "symbol-11@0",
+            "elapsedMs": 136.83520800000008,
+            "scores": {
+              "processes": null,
+              "definitions": {
+                "hitAt5": 1,
+                "mrrAt10": 0.25,
+                "falsePositive": null
+              },
+              "process_symbols": null
+            }
+          }
+        ]
+      },
+      "v2": {
+        "ranking": "v2",
+        "mode": "keyword-only",
+        "corpusSha256": "03ba5f2f1dc6b8238509b6625c74cb28bcf773ab702e3b8797b126816cd75b4b",
+        "index": {
+          "indexedAt": "2026-11-27T01:46:55.727Z",
+          "lastCommit": "ec1e347a0b4b3fd622e7fc711de274d5eaacc30a",
+          "stats": {
+            "files": 1716,
+            "nodes": 19109,
+            "edges": 51761,
+            "communities": 1739,
+            "processes": 300,
+            "embeddings": 0
+          }
+        },
+        "summary": {
+          "queries": 59,
+          "errors": 0,
+          "validationCases": 2,
+          "validationFailures": 0,
+          "elapsedMs": {
+            "p50": 37.124833999999964,
+            "p95": 53.28470800000014
+          },
+          "surfaces": {
+            "processes": {
+              "hitAt5": {
+                "value": 0.7857142857142857,
+                "queries": 14
+              },
+              "mrrAt10": {
+                "value": 0.7857142857142857,
+                "queries": 14
+              },
+              "falsePositive": {
+                "value": 0,
+                "queries": 8
+              }
+            },
+            "definitions": {
+              "hitAt5": {
+                "value": 0.7428571428571429,
+                "queries": 35
+              },
+              "mrrAt10": {
+                "value": 0.6714285714285714,
+                "queries": 35
+              },
+              "falsePositive": {
+                "value": 0,
+                "queries": 8
+              }
+            },
+            "process_symbols": {
+              "hitAt5": {
+                "value": 0.7142857142857143,
+                "queries": 14
+              },
+              "mrrAt10": {
+                "value": 0.6785714285714286,
+                "queries": 14
+              },
+              "falsePositive": {
+                "value": 0,
+                "queries": 8
+              }
+            }
+          }
+        },
+        "cold": [
+          {
+            "id": "symbol-11@0",
+            "elapsedMs": 140.69379100000003,
+            "scores": {
+              "processes": null,
+              "definitions": {
+                "hitAt5": 1,
+                "mrrAt10": 1,
+                "falsePositive": null
+              },
+              "process_symbols": null
+            }
+          }
+        ]
+      }
+    },
+    "holdoutFrozen": true,
+    "notes": [
+      "Held-out definitions Hit@5 decreased by one of 35 annotated warm positives (27/35 to 26/35), despite higher MRR. No post-test tuning was performed.",
+      "The local index contains zero document vectors. No paid API requests occurred; these reports do not establish Voyage quality.",
+      "Starter relevance annotations require independent domain review. Native legacy tied traversal may vary."
+    ]
+  },
+  "changeDetection": {
+    "trackedFiles": 10,
+    "changedSymbols": 32,
+    "affectedFlows": 17,
+    "aggregateRisk": "critical",
+    "note": "Upstream HIGH modifications were explicitly approved by the user. Aggregate detect_changes is not a new per-symbol impact. Untracked added files require independent review."
+  },
+  "pendingGates": [
+    "Production Voyage hybrid quality and remote latency",
+    "RSS stability budget",
+    "Default v2 activation: not accepted; held-out definitions Hit@5 regressed"
+  ],
+  "scope": "No publication, deployment, commit, push, credential reads, or production index rebuild."
+}

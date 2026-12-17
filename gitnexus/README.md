@@ -235,6 +235,18 @@ gitnexus analyze . --embeddings
 
 Works with Infinity, vLLM, TEI, llama.cpp, Ollama, LM Studio, or OpenAI. When unset, local embeddings are used unchanged.
 
+### Online semantic queries
+
+`GITNEXUS_QUERY_SEMANTIC_TIMEOUT_MS` sets the semantic branch's waiting budget for MCP queries. It defaults to `3000` milliseconds and must be a positive integer. If semantic search times out or fails, available keyword results are returned with a degradation warning; this is not a total timeout for the entire tool call. Batch indexing retains its separate, longer request timeout and retry policy.
+
+For direct Voyage endpoints such as `https://api.voyageai.com/v1` with `voyage-code-3`, query encoding sends `input_type=query` and document encoding sends `input_type=document`. Other OpenAI-compatible endpoints keep their existing request format. Successful HTTP query vectors are cached in memory for up to five minutes, with a maximum of 256 entries; failed or dimension-invalid responses are not cached.
+
+Configure the embedding dimensions to match the existing index. A dimension mismatch degrades semantic search with a warning instead of silently using incompatible vectors. These query improvements preserve existing indexed vectors and do not require forced re-embedding.
+
+`GITNEXUS_SEARCH_RANKING` accepts `legacy` or `v2` and defaults to `legacy`; other values return a query configuration error. The opt-in `v2` ranking uses symbol-level keyword candidates, prioritizes exact symbol names, applies bounded name/path/task-context relevance boosts, and ranks processes by their strongest matching symbols. It keeps the existing query response structure and does not require rebuilding the index.
+
+To try it, set `GITNEXUS_SEARCH_RANKING=v2` in the CLI or MCP server environment; use `GITNEXUS_SEARCH_RANKING=legacy` to roll back (restart a long-running server after changing its environment). The default remains `legacy` while real Voyage retrieval-quality acceptance is pending; the targeted quality-improvement threshold has not yet been established as achieved.
+
 ## Multi-Repo Support
 
 GitNexus supports indexing multiple repositories. Each `gitnexus analyze` registers the repo in a global registry (`~/.gitnexus/registry.json`). The MCP server serves all indexed repos automatically.

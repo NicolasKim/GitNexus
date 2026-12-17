@@ -1,3 +1,4 @@
+import { rankQueryCandidates, processRelevance } from '../../core/search/query-ranking.js';
 /**
  * Local Backend (Multi-Repo)
  *
@@ -1650,6 +1651,7 @@ export class LocalBackend {
   // ─── Tool Dispatch ───────────────────────────────────────────────
 
   async callTool(method: string, params: any): Promise<any> {
+    const callStartedAt = performance.now();
     if (method === 'list_repos') {
       // Paginated tool surface (#2119). `listRepos()` is unchanged for internal
       // callers; the tool wraps it in { repositories, pagination } and forwards
@@ -1683,11 +1685,14 @@ export class LocalBackend {
     // Resolve repo from optional param (re-reads registry on miss). An optional
     // `branch` param scopes the resolved handle to that branch's index (#2106).
     const repoParams = params as { repo?: string; branch?: string } | undefined;
+    const resolveStartedAt = performance.now();
     const repo = await this.resolveRepo(repoParams?.repo, repoParams?.branch);
+    const resolveMs = performance.now() - resolveStartedAt;
 
     switch (method) {
       case 'query':
-        return this.query(repo, params);
+      case 'search':
+        return this.query(repo, params, { startedAt: callStartedAt, resolveMs });
       case 'cypher': {
         const raw = await this.cypher(repo, params);
         return this.formatCypherAsMarkdown(raw);
@@ -1709,8 +1714,6 @@ export class LocalBackend {
       case 'rename':
         return this.rename(repo, params);
       // Legacy aliases for backwards compatibility
-      case 'search':
-        return this.query(repo, params);
       case 'explore':
         return this.context(repo, { name: params?.name, ...params });
       case 'overview':
@@ -1789,6 +1792,7 @@ export class LocalBackend {
       max_symbols?: number;
       include_content?: boolean;
     },
+    callTiming?: { startedAt: number; resolveMs: number },
   ): Promise<any> {
     // #2175: each consumer resolves the search_query/query alias itself (there is no
     // chokepoint mutation in callTool). This also serves the GroupService port, which
@@ -1798,12 +1802,19 @@ export class LocalBackend {
       return { error: 'search_query (or legacy query) parameter is required and cannot be empty.' };
     }
 
+    const totalStartedAt = callTiming?.startedAt ?? performance.now();
+    const initStartedAt = performance.now();
     await this.ensureInitialized(repo);
+    const initMs = performance.now() - initStartedAt;
 
     const processLimit = params.limit || 5;
     const maxSymbolsPerProcess = params.max_symbols || 10;
     const includeContent = params.include_content ?? false;
     const searchQuery = rawQuery.trim();
+    const ranking = process.env.GITNEXUS_SEARCH_RANKING ?? 'legacy';
+    if (ranking !== 'legacy' && ranking !== 'v2')
+      return { error: 'GITNEXUS_SEARCH_RANKING must be legacy or v2.' };
+    const rankingV2 = ranking === 'v2';
 
     // Per-phase timing instrumentation (#553). Records wall time for each
     // observable sub-step of the search pipeline so production latency can
@@ -1811,6 +1822,8 @@ export class LocalBackend {
     // Overhead is <0.1 ms per phase; the timer is passive and never alters
     // query behaviour.
     const timer = new PhaseTimer();
+    if (callTiming) timer.mark('repo_resolve', callTiming.resolveMs);
+    timer.mark('initialization', initMs);
     const wallStart = performance.now();
 
     // Step 1: Run hybrid search to get matching symbols. BM25 and vector
@@ -1818,8 +1831,15 @@ export class LocalBackend {
     // each so both get independent wall-time records without fighting
     // over a single `current` phase slot.
     const searchLimit = processLimit * maxSymbolsPerProcess; // fetch enough raw results
-    const [bm25SearchResult, semanticResults] = await Promise.all([
-      timer.time('bm25', this.bm25Search(repo, searchQuery, searchLimit)),
+    const [bm25SearchResult, semanticResponse] = await Promise.all([
+      timer.time(
+        'bm25',
+        rankingV2
+          ? import('../../core/search/symbol-fts.js').then(({ searchSymbolFTS }) =>
+              searchSymbolFTS(searchQuery, searchLimit, repo.lbugPath),
+            )
+          : this.bm25Search(repo, searchQuery, searchLimit),
+      ),
       timer.time('vector', this.semanticSearch(repo, searchQuery, searchLimit)),
     ]);
 
@@ -1827,6 +1847,11 @@ export class LocalBackend {
     // unavailable the search helper may return an unexpected shape.
     const bm25Results = bm25SearchResult?.results ?? [];
     const ftsUsed = bm25SearchResult?.ftsUsed ?? false;
+    const semanticResults = semanticResponse.results;
+    const semanticDegraded =
+      semanticResponse.status === 'timeout' || semanticResponse.status === 'error';
+    for (const [phase, duration] of Object.entries(semanticResponse.timing ?? {}))
+      timer.mark(phase, duration);
 
     // Merge via reciprocal rank fusion
     timer.start('merge');
@@ -1857,9 +1882,33 @@ export class LocalBackend {
       }
     }
 
-    const merged = Array.from(scoreMap.entries())
+    let merged = Array.from(scoreMap.entries())
       .sort((a, b) => b[1].score - a[1].score)
       .slice(0, searchLimit);
+    if (rankingV2) {
+      let exact: any[] = [];
+      if (/^[\p{L}_$][\p{L}\p{N}_$]*$/u.test(searchQuery)) {
+        try {
+          const resolved = await this.resolveSymbolCandidates(repo, { name: searchQuery }, {});
+          exact =
+            resolved.kind === 'ok'
+              ? [resolved.symbol]
+              : resolved.kind === 'ambiguous'
+                ? resolved.candidates
+                : [];
+        } catch (error) {
+          logQueryError('query:exact-name', error);
+        }
+      }
+      merged = rankQueryCandidates(
+        bm25Results,
+        safeSemanticResults,
+        exact.map((s) => ({ ...s, nodeId: s.id })),
+        searchQuery,
+        `${params.task_context ?? ''} ${params.goal ?? ''}`,
+        searchLimit,
+      );
+    }
     timer.stop(); // merge
 
     // Step 2: For each match with a nodeId, trace to process(es)
@@ -1873,6 +1922,7 @@ export class LocalBackend {
         processType: string;
         stepCount: number;
         totalScore: number;
+        relevanceScores: number[];
         cohesionBoost: number;
         symbols: any[];
       }
@@ -2036,6 +2086,7 @@ export class LocalBackend {
               processType: pType,
               stepCount,
               totalScore: 0,
+              relevanceScores: [],
               cohesionBoost: 0,
               symbols: [],
             });
@@ -2043,6 +2094,7 @@ export class LocalBackend {
 
           const proc = processMap.get(pid)!;
           proc.totalScore += item.score;
+          proc.relevanceScores.push(item.score);
           proc.cohesionBoost = Math.max(proc.cohesionBoost, cohesion);
           proc.symbols.push({
             ...symbolEntry,
@@ -2060,9 +2112,15 @@ export class LocalBackend {
     const rankedProcesses = Array.from(processMap.values())
       .map((p) => ({
         ...p,
-        priority: p.totalScore + p.cohesionBoost * 0.1, // cohesion as subtle ranking signal
+        priority: rankingV2
+          ? processRelevance(p.relevanceScores)
+          : p.totalScore + p.cohesionBoost * 0.1, // cohesion as subtle ranking signal
       }))
-      .sort((a, b) => b.priority - a.priority)
+      .sort(
+        (a, b) =>
+          b.priority - a.priority ||
+          (rankingV2 ? b.cohesionBoost - a.cohesionBoost || a.id.localeCompare(b.id) : 0),
+      )
       .slice(0, processLimit);
     timer.stop(); // ranking
 
@@ -2097,14 +2155,15 @@ export class LocalBackend {
     // compare sum(phases) vs wall to see how much Promise.all concurrency
     // saved. Must come before summary() so it's included.
     timer.mark('wall', performance.now() - wallStart);
-    const timing = timer.summary();
-    logQueryTiming(searchQuery, timing);
+    timer.start('diagnostics');
 
     // Compose a single `warning` from all degraded conditions (FTS-missing
     // and/or a real enrichment failure) so neither overwrites the other, and
     // flag `partial` when enrichment was lost. Both are omitted on the clean
     // path, leaving the success-path response shape byte-identical.
     const warnings: string[] = [];
+    if (semanticDegraded)
+      warnings.push(semanticResponse.warning ?? 'Semantic search failed; keyword results only.');
     if (!ftsUsed) {
       warnings.push(
         'FTS indexes missing — keyword search degraded. Run: gitnexus analyze --repair-fts (or gitnexus analyze --force) to rebuild indexes.',
@@ -2186,13 +2245,24 @@ export class LocalBackend {
       );
     }
 
+    timer.stop(); // diagnostics (including metadata and warning composition)
+    timer.mark('total', performance.now() - totalStartedAt);
+    const timing = timer.summary();
+    logQueryTiming(searchQuery, timing);
+
     return {
       processes,
       process_symbols: dedupedSymbols,
       definitions: definitions.slice(0, 20), // cap standalone definitions
       timing,
       ...(warnings.length > 0 && { warning: warnings.join(' ') }),
-      ...(enrichmentDegraded && { partial: true }),
+      ...((enrichmentDegraded || semanticDegraded) && { partial: true }),
+      ...(!ftsUsed &&
+        semanticDegraded &&
+        semanticResults.length === 0 &&
+        bm25Results.length === 0 && {
+          error: 'Search unavailable: keyword and semantic search failed.',
+        }),
     };
   }
 
@@ -2237,7 +2307,25 @@ export class LocalBackend {
     const ftsUsed = ftsResponse?.ftsAvailable ?? false;
 
     const results: any[] = [];
+    const metadataById = new Map<string, any>();
+    const matchedIds = [...new Set<string>(bm25Results.flatMap((r: any) => r.nodeIds ?? []))];
+    // Match query enrichment's bounded IN-list pattern; retain file order below.
+    for (let i = 0; i < matchedIds.length; i += 100) {
+      try {
+        const rows = await executeParameterized(
+          repo.lbugPath,
+          `MATCH (n) WHERE n.id IN $nodeIds
+           RETURN n.id AS id, n.name AS name, labels(n)[0] AS type,
+                  n.filePath AS filePath, n.startLine AS startLine, n.endLine AS endLine`,
+          { nodeIds: matchedIds.slice(i, i + 100) },
+        );
+        for (const row of rows) metadataById.set(row.id ?? row[0], row);
+      } catch {
+        // A failed batch degrades its files to the existing file-level result.
+      }
+    }
 
+    const metadataOrder = new Map(Array.from(metadataById.keys(), (id, index) => [id, index]));
     for (const bm25Result of bm25Results) {
       const fullPath = bm25Result.filePath;
       try {
@@ -2246,15 +2334,14 @@ export class LocalBackend {
         // the nodes that actually scored highest in the BM25 index.
         const nodeIds = bm25Result.nodeIds?.length ? bm25Result.nodeIds : null;
         const symbols = nodeIds
-          ? await executeParameterized(
-              repo.lbugPath,
-              `
-              MATCH (n)
-              WHERE n.id IN $nodeIds
-              RETURN n.id AS id, n.name AS name, labels(n)[0] AS type, n.filePath AS filePath, n.startLine AS startLine, n.endLine AS endLine
-            `,
-              { nodeIds },
-            )
+          ? [...new Set<string>(nodeIds)]
+              .sort(
+                (a, b) => (metadataOrder.get(a) ?? Infinity) - (metadataOrder.get(b) ?? Infinity),
+              )
+              .flatMap((id) => {
+                const row = metadataById.get(id);
+                return row ? [row] : [];
+              })
           : await executeParameterized(
               repo.lbugPath,
               // Same BasicBlock exclusion as detect_changes (#2082 U7): on a
@@ -2309,29 +2396,118 @@ export class LocalBackend {
   /**
    * Semantic vector search helper
    */
-  private async semanticSearch(repo: RepoHandle, query: string, limit: number): Promise<any[]> {
-    try {
-      // Check if embedding table exists before loading the model (avoids heavy model init when embeddings are off)
-      const tableCheck = await executeQuery(
-        repo.lbugPath,
-        `MATCH (e:${EMBEDDING_TABLE_NAME}) RETURN COUNT(*) AS cnt LIMIT 1`,
-      );
-      if (!tableCheck.length || (tableCheck[0].cnt ?? tableCheck[0][0]) === 0) return [];
+  private async semanticSearch(
+    repo: RepoHandle,
+    query: string,
+    limit: number,
+  ): Promise<{
+    results: any[];
+    status: 'ok' | 'no_match' | 'disabled' | 'timeout' | 'error';
+    warning?: string;
+    timing?: Record<string, number>;
+  }> {
+    const rawBudget = process.env.GITNEXUS_QUERY_SEMANTIC_TIMEOUT_MS;
+    const budget = rawBudget === undefined ? 3000 : Number(rawBudget);
+    if (!Number.isSafeInteger(budget) || budget <= 0) {
+      return {
+        results: [],
+        status: 'error',
+        warning: 'GITNEXUS_QUERY_SEMANTIC_TIMEOUT_MS must be a positive integer.',
+      };
+    }
+    const controller = new AbortController();
+    const deadline = performance.now() + budget;
+    const checkBudget = () => {
+      if (performance.now() >= deadline) controller.abort();
+      controller.signal.throwIfAborted();
+    };
+    const semanticTimer = new PhaseTimer();
+    const finish = (
+      results: any[],
+      status: 'ok' | 'no_match' | 'disabled' | 'timeout' | 'error',
+      warning?: string,
+    ) => {
+      // A synchronous distance pass can delay the timer callback. Check the
+      // monotonic clock as well; the budget is cooperative, not CPU preemption.
+      if (performance.now() >= deadline || controller.signal.aborted) {
+        controller.abort();
+        return {
+          results: [],
+          status: 'timeout' as const,
+          warning: 'Semantic search exceeded its time budget.',
+          timing: semanticTimer.summary(),
+        };
+      }
+      return { results, status, ...(warning ? { warning } : {}), timing: semanticTimer.summary() };
+    };
+    const measured = async <T>(phase: string, operation: () => Promise<T>): Promise<T> => {
+      checkBudget();
+      const result = await semanticTimer.time(phase, operation());
+      checkBudget();
+      return result;
+    };
+    let timeoutHandle: ReturnType<typeof setTimeout>;
+    const timeout = new Promise<ReturnType<typeof finish>>((resolve) => {
+      timeoutHandle = setTimeout(() => {
+        controller.abort();
+        resolve(finish([], 'timeout', 'Semantic search exceeded its time budget.'));
+      }, budget);
+    });
+    // The race only stops waiting. Native DB work retains its own pool lifecycle;
+    // measured() prevents further work once that operation eventually settles.
+    const run = async () => {
+      try {
+        // Check if embedding table exists before loading the model (avoids heavy model init when embeddings are off)
+        const tableCheck = await measured('vector_count', () =>
+          executeQuery(
+            repo.lbugPath,
+            `MATCH (e:${EMBEDDING_TABLE_NAME}) RETURN COUNT(*) AS cnt LIMIT 1`,
+          ),
+        );
+        if (!tableCheck.length || (tableCheck[0].cnt ?? tableCheck[0][0]) === 0)
+          return finish([], 'disabled');
 
-      const { embedQuery, getEmbeddingDims } = await import('../core/embedder.js');
-      const queryVec = await embedQuery(query);
-      const dims = getEmbeddingDims();
-      const queryVecStr = `[${queryVec.join(',')}]`;
-      const maxDistance = getVectorMaxDistance(DEFAULT_MCP_VECTOR_MAX_DISTANCE);
+        const { embedQuery, getEmbeddingDims } = await import('../core/embedder.js');
+        const dims = getEmbeddingDims();
+        const validVector = (vector: any): boolean =>
+          (Array.isArray(vector) ||
+            vector instanceof Float32Array ||
+            vector instanceof Float64Array) &&
+          vector.length === dims &&
+          Array.from<number>(vector).every(Number.isFinite);
+        const dimensionRows = await measured('vector_dimension', () =>
+          executeQuery(
+            repo.lbugPath,
+            `MATCH (e:${EMBEDDING_TABLE_NAME}) RETURN e.embedding AS embedding LIMIT 1`,
+          ),
+        );
+        const indexVector = dimensionRows[0]?.embedding ?? dimensionRows[0]?.[0];
+        if (!Number.isSafeInteger(dims) || dims <= 0 || !validVector(indexVector)) {
+          throw new Error(
+            `Embedding dimension mismatch: configured ${dims}d but index vector has ${indexVector?.length ?? 'unknown'} values or invalid numbers.`,
+          );
+        }
 
-      let bestChunks = new Map<
-        string,
-        { distance: number; chunkIndex: number; startLine: number; endLine: number }
-      >();
-      if (isVectorExtensionSupportedByPlatform()) {
-        try {
-          bestChunks = await collectBestChunks(limit, async (fetchLimit) => {
-            const vectorQuery = `
+        const queryVec = await measured('query_embedding', () =>
+          embedQuery(query, { signal: controller.signal }),
+        );
+        if (!validVector(queryVec)) {
+          throw new Error(
+            `Embedding dimension mismatch: query vector must contain ${dims} finite values.`,
+          );
+        }
+        const queryVecStr = `[${queryVec.join(',')}]`;
+        const maxDistance = getVectorMaxDistance(DEFAULT_MCP_VECTOR_MAX_DISTANCE);
+
+        let bestChunks = new Map<
+          string,
+          { distance: number; chunkIndex: number; startLine: number; endLine: number }
+        >();
+        let needsExact = !isVectorExtensionSupportedByPlatform();
+        if (!needsExact) {
+          try {
+            bestChunks = await collectBestChunks(limit, async (fetchLimit) => {
+              const vectorQuery = `
             CALL QUERY_VECTOR_INDEX('${EMBEDDING_TABLE_NAME}', '${EMBEDDING_INDEX_NAME}',
               CAST(${queryVecStr} AS FLOAT[${dims}]), ${fetchLimit})
             YIELD node AS emb, distance
@@ -2342,100 +2518,145 @@ export class LocalBackend {
             ORDER BY distance
           `;
 
-            const embResults = await executeQuery(repo.lbugPath, vectorQuery);
-            return embResults.map((row) => ({
-              nodeId: row.nodeId ?? row[0],
-              chunkIndex: row.chunkIndex ?? row[1] ?? 0,
-              startLine: row.startLine ?? row[2] ?? 0,
-              endLine: row.endLine ?? row[3] ?? 0,
-              distance: row.distance ?? row[4],
-            }));
-          });
-        } catch {
-          bestChunks = new Map();
+              const embResults = await measured('vector_lookup', () =>
+                executeQuery(repo.lbugPath, vectorQuery),
+              );
+              return embResults.map((row) => ({
+                nodeId: row.nodeId ?? row[0],
+                chunkIndex: row.chunkIndex ?? row[1] ?? 0,
+                startLine: row.startLine ?? row[2] ?? 0,
+                endLine: row.endLine ?? row[3] ?? 0,
+                distance: row.distance ?? row[4],
+              }));
+            });
+          } catch {
+            checkBudget();
+            needsExact = true;
+            bestChunks = new Map();
+          }
+        } else if (!this.warnedVectorUnsupported) {
+          // Rare diagnostic: surface why we fell back to the exact scan path so
+          // operators can see at a glance that VECTOR is disabled by platform
+          // policy. Emitted once per `LocalBackend` instance lifetime to avoid
+          // noisy stderr on hot semantic-search paths (DoD §2.8).
+          this.warnedVectorUnsupported = true;
+          logger.warn(
+            'GitNexus [query:vector]: VECTOR extension not supported on this platform; using exact scan fallback',
+          );
         }
-      } else if (!this.warnedVectorUnsupported) {
-        // Rare diagnostic: surface why we fell back to the exact scan path so
-        // operators can see at a glance that VECTOR is disabled by platform
-        // policy. Emitted once per `LocalBackend` instance lifetime to avoid
-        // noisy stderr on hot semantic-search paths (DoD §2.8).
-        this.warnedVectorUnsupported = true;
-        logger.warn(
-          'GitNexus [query:vector]: VECTOR extension not supported on this platform; using exact scan fallback',
-        );
-      }
 
-      if (bestChunks.size === 0) {
-        const embeddingCount = Number(tableCheck[0].cnt ?? tableCheck[0][0] ?? 0);
-        const exactLimit = getExactScanLimit();
-        if (embeddingCount > exactLimit) return [];
+        if (bestChunks.size === 0 && needsExact) {
+          const embeddingCount = Number(tableCheck[0].cnt ?? tableCheck[0][0] ?? 0);
+          const exactLimit = getExactScanLimit();
+          if (embeddingCount > exactLimit)
+            return finish(
+              [],
+              'error',
+              'Vector index unavailable and exact scan exceeds its configured limit.',
+            );
 
-        const rows = await executeQuery(
-          repo.lbugPath,
-          `
+          const rows = await measured('exact_scan', () =>
+            executeQuery(
+              repo.lbugPath,
+              `
           MATCH (e:${EMBEDDING_TABLE_NAME})
           RETURN e.nodeId AS nodeId, e.chunkIndex AS chunkIndex,
                  e.startLine AS startLine, e.endLine AS endLine, e.embedding AS embedding
         `,
-        );
-        const exactRows: ExactEmbeddingRow[] = rows.map((row) => ({
-          nodeId: row.nodeId ?? row[0],
-          chunkIndex: row.chunkIndex ?? row[1] ?? 0,
-          startLine: row.startLine ?? row[2] ?? 0,
-          endLine: row.endLine ?? row[3] ?? 0,
-          embedding: row.embedding ?? row[4] ?? [],
-        }));
-        bestChunks = new Map(
-          rankExactEmbeddingRows(exactRows, queryVec, limit, maxDistance).map((row) => [
-            row.nodeId,
-            {
-              distance: row.distance,
-              chunkIndex: row.chunkIndex,
-              startLine: row.startLine,
-              endLine: row.endLine,
-            },
-          ]),
-        );
-      }
-
-      if (bestChunks.size === 0) return [];
-
-      const results: any[] = [];
-
-      for (const [nodeId, chunk] of Array.from(bestChunks.entries()).slice(0, limit)) {
-        const labelEndIdx = nodeId.indexOf(':');
-        const label = labelEndIdx > 0 ? nodeId.substring(0, labelEndIdx) : 'Unknown';
-
-        // Validate label against known node types to prevent Cypher injection
-        if (!VALID_NODE_LABELS.has(label)) continue;
-
-        try {
-          const nodeQuery =
-            label === 'File'
-              ? `MATCH (n:File {id: $nodeId}) RETURN n.name AS name, n.filePath AS filePath`
-              : `MATCH (n:\`${label}\` {id: $nodeId}) RETURN n.name AS name, n.filePath AS filePath`;
-
-          const nodeRows = await executeParameterized(repo.lbugPath, nodeQuery, { nodeId });
-          if (nodeRows.length > 0) {
-            const nodeRow = nodeRows[0];
-            results.push({
-              nodeId,
-              name: nodeRow.name ?? nodeRow[0] ?? '',
-              type: label,
-              filePath: nodeRow.filePath ?? nodeRow[1] ?? '',
-              distance: chunk.distance,
-              startLine: chunk.startLine,
-              endLine: chunk.endLine,
-            });
+            ),
+          );
+          const exactRows: ExactEmbeddingRow[] = rows.map((row) => ({
+            nodeId: row.nodeId ?? row[0],
+            chunkIndex: row.chunkIndex ?? row[1] ?? 0,
+            startLine: row.startLine ?? row[2] ?? 0,
+            endLine: row.endLine ?? row[3] ?? 0,
+            embedding: row.embedding ?? row[4] ?? [],
+          }));
+          if (exactRows.some((row) => !validVector(row.embedding))) {
+            throw new Error(
+              'Embedding vector invalid: exact scan rows do not match the configured dimension or contain invalid numbers.',
+            );
           }
-        } catch {}
-      }
+          checkBudget();
+          bestChunks = new Map(
+            rankExactEmbeddingRows(exactRows, queryVec, limit, maxDistance).map((row) => [
+              row.nodeId,
+              {
+                distance: row.distance,
+                chunkIndex: row.chunkIndex,
+                startLine: row.startLine,
+                endLine: row.endLine,
+              },
+            ]),
+          );
+        }
 
-      return results;
-    } catch {
-      // Expected when embeddings are disabled — silently fall back to BM25-only
-      return [];
-    }
+        if (bestChunks.size === 0) return finish([], 'no_match');
+
+        const results: any[] = [];
+
+        const matches = Array.from(bestChunks.entries())
+          .slice(0, limit)
+          .filter(([nodeId]) => {
+            const label = nodeId.substring(0, nodeId.indexOf(':'));
+            return VALID_NODE_LABELS.has(label);
+          });
+        let metadataFailed = false;
+        const metadataById = new Map<string, any>();
+        for (let i = 0; i < matches.length; i += 100) {
+          try {
+            const rows = await measured('vector_metadata', () =>
+              executeParameterized(
+                repo.lbugPath,
+                `MATCH (n) WHERE n.id IN $nodeIds
+             RETURN n.id AS id, n.name AS name, n.filePath AS filePath`,
+                { nodeIds: matches.slice(i, i + 100).map(([id]) => id) },
+              ),
+            );
+            for (const row of rows) metadataById.set(row.id ?? row[0], row);
+          } catch {
+            checkBudget();
+            metadataFailed = true;
+            // Keep metadata from other batches; never retry once per symbol.
+          }
+        }
+        for (const [nodeId, chunk] of matches) {
+          const nodeRow = metadataById.get(nodeId);
+          if (!nodeRow) continue;
+          results.push({
+            nodeId,
+            name: nodeRow.name ?? nodeRow[1] ?? '',
+            type: nodeId.substring(0, nodeId.indexOf(':')),
+            filePath: nodeRow.filePath ?? nodeRow[2] ?? '',
+            distance: chunk.distance,
+            startLine: chunk.startLine,
+            endLine: chunk.endLine,
+          });
+        }
+
+        return finish(
+          results,
+          metadataFailed ? 'error' : 'ok',
+          metadataFailed ? 'Vector metadata lookup partially failed.' : undefined,
+        );
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        const disabled = /(?:Table|label).*Embedding.*(?:does not exist|not found)/i.test(message);
+        if (!disabled && !controller.signal.aborted) logQueryError('query:semantic', error);
+        return finish(
+          [],
+          controller.signal.aborted ? 'timeout' : disabled ? 'disabled' : 'error',
+          disabled
+            ? undefined
+            : controller.signal.aborted
+              ? 'Semantic search exceeded its time budget.'
+              : /^Embedding (dimension mismatch|vector invalid):/.test(message)
+                ? message
+                : 'Semantic search failed (see server diagnostics).',
+        );
+      }
+    };
+    return Promise.race([run(), timeout]).finally(() => clearTimeout(timeoutHandle));
   }
 
   async executeCypher(

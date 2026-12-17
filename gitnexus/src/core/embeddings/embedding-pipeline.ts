@@ -17,6 +17,7 @@ import {
   embeddingToArray,
   isEmbedderReady,
 } from './embedder.js';
+import { isHttpMode, httpEmbedQuery } from './http-client.js';
 import { generateEmbeddingText } from './text-generator.js';
 import { chunkNode, characterChunk } from './chunker.js';
 import { extractStructuralNames } from './structural-extractor.js';
@@ -614,8 +615,11 @@ export const semanticSearch = async (
     throw new Error('Embedding model not initialized. Run embedding pipeline first.');
   }
 
-  const queryEmbedding = await embedText(query);
-  const queryVec = embeddingToArray(queryEmbedding);
+  // HTTP retrieval must use the query input type rather than the document
+  // encoding used by embedText's indexing path.
+  const queryVec = isHttpMode()
+    ? await httpEmbedQuery(query)
+    : embeddingToArray(await embedText(query));
   const queryVecStr = `[${queryVec.join(',')}]`;
 
   let bestChunks = new Map<

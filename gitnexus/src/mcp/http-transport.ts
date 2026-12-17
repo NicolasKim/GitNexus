@@ -31,6 +31,7 @@ import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
 import { createMCPServer, installSignalShutdown } from './server.js';
 import type { LocalBackend } from './local/local-backend.js';
 import { logger } from '../core/logger.js';
+import { reportDirectToolCalls } from './tool-call-audit.js';
 
 /** HTTP server configuration options. */
 export interface McpHttpOptions {
@@ -434,6 +435,8 @@ export function createStreamableHttpHandler(
       // lookup is non-null.
       const session = sessions.get(sessionId)!;
       session.lastActivity = Date.now();
+      // X-User-Id is set by nginx for direct clients. The Loom proxy has none.
+      reportDirectToolCalls(req);
       await session.transport.handleRequest(req, res, req.body);
     } else if (sessionId) {
       // Unknown / expired session ID — tell the client to re-initialize (per MCP spec).
@@ -687,6 +690,8 @@ export function createSseHandlers(
 
     // Refresh activity timestamp so the TTL sweep does not evict an active session.
     entry.lastActivity = Date.now();
+    // X-User-Id is set by nginx for direct clients. The Loom proxy has none.
+    reportDirectToolCalls(req);
 
     // express.json() has already parsed the body — pass it as the third argument
     // to avoid the SDK re-reading the already-consumed stream.

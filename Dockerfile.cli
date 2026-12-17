@@ -46,7 +46,9 @@ RUN npm run build --prefix gitnexus-shared
 # tree-sitter-proto) and `prepare` (compiles TypeScript via scripts/build.js),
 # both of which need the source tree.
 COPY gitnexus ./gitnexus
-RUN ONNXRUNTIME_NODE_INSTALL=skip npm ci --prefix gitnexus
+# node-gyp fetches Node headers from nodejs.org (Cloudflare). That path times out
+# on the deploy network; npmmirror hosts the same release tarballs.
+RUN ONNXRUNTIME_NODE_INSTALL=skip npm_config_disturl=https://npmmirror.com/mirrors/node npm ci --prefix gitnexus
 
 # Drop dev dependencies for a smaller runtime layer.
 RUN npm prune --omit=dev --prefix gitnexus
@@ -60,7 +62,7 @@ RUN npm prune --omit=dev --prefix gitnexus
 # node-gyp-build) to re-materialize + rebuild them after the prune. This is
 # load-bearing for tree-sitter-c (a core, REQUIRED grammar now vendored, #2116):
 # as a former `dependency` it used to survive prune; vendored, it would not.
-RUN npm run postinstall --prefix gitnexus
+RUN npm_config_disturl=https://npmmirror.com/mirrors/node npm run postinstall --prefix gitnexus
 
 # -- Runtime -----------------------------------------------------------
 FROM node-base AS runtime
@@ -100,13 +102,26 @@ RUN mkdir -p /home/node && chown -R node:node /home/node
 # Bake LadybugDB FTS + VECTOR extensions into the image so keyword/vector search
 # works at runtime. The read pool pins `{ policy: 'load-only' }`, so runtime
 # INSTALL never runs — extensions must exist under `$HOME/.lbdb/extension`.
-# Run as the `node` user with the SAME HOME the server uses; `--verify-only`
-# on FTS catches HOME/extension-dir mismatches at build time.
+# Ladybug's INSTALL fetches https://extension.ladybugdb.com, which times out
+# here (Cloudflare). The same files are served over HTTP. Place them, then
+# LOAD-only verify as the `node` user with the SAME HOME the server uses.
 ENV HOME=/home/node \
     GITNEXUS_LBUG_MAX_DB_SIZE=17179869184
-RUN su node -s /bin/sh -c "HOME=/home/node node /app/gitnexus/scripts/install-duckdb-extension.mjs fts" \
+RUN ver="$(node -p "require('/app/gitnexus/node_modules/@ladybugdb/core/package.json').version")" \
+ && case "$(uname -m)" in \
+      aarch64|arm64) plat=linux_arm64 ;; \
+      x86_64) plat=linux_amd64 ;; \
+      *) echo "unsupported arch $(uname -m)" >&2; exit 1 ;; \
+    esac \
+ && for spec in fts:fts:libfts.lbug_extension VECTOR:vector:libvector.lbug_extension; do \
+      query="${spec%%:*}"; rest="${spec#*:}"; dir="${rest%%:*}"; file="${rest#*:}"; \
+      dest="/home/node/.lbdb/extension/${ver}/${plat}/${dir}"; \
+      mkdir -p "$dest"; \
+      curl -fsSL -o "${dest}/${file}" "http://extension.ladybugdb.com/v${ver}/${plat}/${dir}/${file}"; \
+    done \
+ && chown -R node:node /home/node/.lbdb \
  && su node -s /bin/sh -c "HOME=/home/node node /app/gitnexus/scripts/install-duckdb-extension.mjs fts --verify-only" \
- && su node -s /bin/sh -c "HOME=/home/node node /app/gitnexus/scripts/install-duckdb-extension.mjs VECTOR"
+ && su node -s /bin/sh -c "HOME=/home/node node /app/gitnexus/scripts/install-duckdb-extension.mjs VECTOR --verify-only"
 
 # Published runtime assets (in package.json `files`). Placed AFTER the DuckDB
 # FTS-extension RUN above so editing hook/skill content does not invalidate that

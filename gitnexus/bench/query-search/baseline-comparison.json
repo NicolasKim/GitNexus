@@ -1,0 +1,166 @@
+{
+  "formatVersion": 1,
+  "scope": "legacy keyword-only LocalBackend query; not Voyage production validation",
+  "codeBaseCommit": "ec1e347a0b4b3fd622e7fc711de274d5eaacc30a",
+  "runtime": {
+    "node": "v22.22.2",
+    "platform": "darwin",
+    "arch": "arm64"
+  },
+  "corpusSha256": "03ba5f2f1dc6b8238509b6625c74cb28bcf773ab702e3b8797b126816cd75b4b",
+  "sampling": {
+    "split": "dev",
+    "distinctQueries": 60,
+    "warmupRounds": 5,
+    "measuredRounds": 20,
+    "warmSamplesPerRun": 1200
+  },
+  "index": {
+    "reportedRegistrySnapshot": {
+      "indexedAt": "2026-07-20T07:13:25.769Z",
+      "lastCommit": "3cc2a86c2750e239f018ead8e520c9a47b20f454",
+      "stats": {
+        "files": 1715,
+        "nodes": 19073,
+        "edges": 51638,
+        "communities": 1740,
+        "processes": 300,
+        "embeddings": 0
+      }
+    },
+    "observedOnDiskSnapshot": {
+      "indexedAt": "2026-11-27T01:46:55.727Z",
+      "lastCommit": "ec1e347a0b4b3fd622e7fc711de274d5eaacc30a",
+      "stats": {
+        "files": 1716,
+        "nodes": 19109,
+        "edges": 51761,
+        "communities": 1739,
+        "processes": 300,
+        "embeddings": 0
+      }
+    },
+    "note": "Raw measurement reports used registry-handle metadata, which lagged the on-disk index. Both runs used the same database without rebuilding it during sampling; the observed on-disk metadata was checked again after sampling, not captured automatically by the harness."
+  },
+  "results": {
+    "baseline": {
+      "queries": 1200,
+      "errors": 0,
+      "validationCases": 0,
+      "validationFailures": 0,
+      "elapsedMs": {
+        "p50": 46.65649999999732,
+        "p95": 204.4498339999991
+      },
+      "surfaces": {
+        "processes": {
+          "hitAt5": {
+            "value": 0,
+            "queries": 20
+          },
+          "mrrAt10": {
+            "value": 0,
+            "queries": 20
+          },
+          "falsePositive": {
+            "value": 0,
+            "queries": 200
+          }
+        },
+        "definitions": {
+          "hitAt5": {
+            "value": 0.4489795918367347,
+            "queries": 980
+          },
+          "mrrAt10": {
+            "value": 0.33136783284742477,
+            "queries": 980
+          },
+          "falsePositive": {
+            "value": 0,
+            "queries": 200
+          }
+        },
+        "process_symbols": {
+          "hitAt5": {
+            "value": 0,
+            "queries": 20
+          },
+          "mrrAt10": {
+            "value": 0,
+            "queries": 20
+          },
+          "falsePositive": {
+            "value": 0,
+            "queries": 200
+          }
+        }
+      }
+    },
+    "candidate": {
+      "queries": 1200,
+      "errors": 0,
+      "validationCases": 0,
+      "validationFailures": 0,
+      "elapsedMs": {
+        "p50": 37.663791999999376,
+        "p95": 64.14229199999681
+      },
+      "surfaces": {
+        "processes": {
+          "hitAt5": {
+            "value": 0,
+            "queries": 20
+          },
+          "mrrAt10": {
+            "value": 0,
+            "queries": 20
+          },
+          "falsePositive": {
+            "value": 0,
+            "queries": 200
+          }
+        },
+        "definitions": {
+          "hitAt5": {
+            "value": 0.4489795918367347,
+            "queries": 980
+          },
+          "mrrAt10": {
+            "value": 0.3283066083576289,
+            "queries": 980
+          },
+          "falsePositive": {
+            "value": 0,
+            "queries": 200
+          }
+        },
+        "process_symbols": {
+          "hitAt5": {
+            "value": 0,
+            "queries": 20
+          },
+          "mrrAt10": {
+            "value": 0,
+            "queries": 20
+          },
+          "falsePositive": {
+            "value": 0,
+            "queries": 200
+          }
+        }
+      }
+    },
+    "p50ReductionFraction": 0.19274287612655183,
+    "p95ReductionFraction": 0.6862687988291685,
+    "definitionsMrrDelta": -0.003061224489795844
+  },
+  "limitations": [
+    "keyword-only; no Voyage document vectors",
+    "sequential same-machine timing comparison",
+    "original native traversal ties are nondeterministic; no strict ranking identity claim",
+    "Relevance annotations are starter labels; no Voyage document vectors or production network sampling.",
+    "Hit@5 unchanged; MRR differs by approximately -0.003. Original native traversal tie order is nondeterministic, so exact ranking equivalence is not claimed.",
+    "The candidate includes timing, metadata batching, FTS capability caching and semantic-budget infrastructure, with semantic retrieval disabled by the harness."
+  ]
+}

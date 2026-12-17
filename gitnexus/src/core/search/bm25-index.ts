@@ -8,6 +8,7 @@
 import { queryFTS } from '../lbug/lbug-adapter.js';
 import { normalizeFtsText } from '../lbug/csv-generator.js';
 import { FTS_INDEXES } from './fts-schema.js';
+import { getPoolFtsIndexes } from './fts-capabilities.js';
 import {
   applyCjkSegmentationIfEnabled,
   MAX_CJK_SEGMENTATION_QUERY_LENGTH,
@@ -105,7 +106,9 @@ export const searchFTSFromLbug = async (
     const executor = (cypher: string, params: Record<string, any>) =>
       executeParameterized(repoId, cypher, params);
 
+    const availableIndexes = await getPoolFtsIndexes(repoId);
     for (const { table, indexName } of FTS_INDEXES) {
+      if (availableIndexes && !availableIndexes.has(indexName)) continue;
       const result = await queryFTSViaExecutor(executor, table, indexName, searchQuery, limit);
       if (result !== null) {
         queriesSucceeded++;

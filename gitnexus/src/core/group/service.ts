@@ -516,6 +516,10 @@ export class GroupService {
           const repoObj = await this.port.resolveRepo(registryName);
           const queryResult = (await this.port.query(repoObj, {
             query: queryText,
+            ...(typeof params.task_context === 'string'
+              ? { task_context: params.task_context }
+              : {}),
+            ...(typeof params.goal === 'string' ? { goal: params.goal } : {}),
             limit,
             max_symbols: 10,
             include_content: false,

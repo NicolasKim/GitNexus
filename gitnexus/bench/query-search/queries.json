@@ -1,0 +1,3064 @@
+{
+  "formatVersion": 1,
+  "annotationStatus": "source-and-fixed-graph verified starter labels; independent semantic relevance review and Voyage recording pending",
+  "queries": [
+    {
+      "id": "symbol-01",
+      "category": "symbol",
+      "family": "mergeWithRRF",
+      "split": "dev",
+      "query": "mergeWithRRF",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "mergeWithRRF",
+            "filePath": "gitnexus/src/core/search/hybrid-search.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/hybrid-search.ts",
+        "symbol": "mergeWithRRF",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "english-01",
+      "category": "english",
+      "family": "mergeWithRRF",
+      "split": "dev",
+      "query": "combine keyword and semantic rankings",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "mergeWithRRF",
+            "filePath": "gitnexus/src/core/search/hybrid-search.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/hybrid-search.ts",
+        "symbol": "mergeWithRRF",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "chinese-01",
+      "category": "chinese",
+      "family": "mergeWithRRF",
+      "split": "dev",
+      "query": "合并关键词和语义检索排名",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "mergeWithRRF",
+            "filePath": "gitnexus/src/core/search/hybrid-search.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/hybrid-search.ts",
+        "symbol": "mergeWithRRF",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "path-01",
+      "category": "path",
+      "family": "mergeWithRRF",
+      "split": "dev",
+      "query": "core/search/hybrid-search.ts mergeWithRRF",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "mergeWithRRF",
+            "filePath": "gitnexus/src/core/search/hybrid-search.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/hybrid-search.ts",
+        "symbol": "mergeWithRRF",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "ambiguity-01",
+      "category": "ambiguity",
+      "family": "defaultSleep",
+      "split": "dev",
+      "query": "defaultSleep",
+      "params": {
+        "task_context": "gitnexus-shared/src/integrations/resilient-fetch.ts",
+        "goal": "Find the implementation in gitnexus-shared/src/integrations/resilient-fetch.ts"
+      },
+      "targets": {
+        "definitions": [
+          {
+            "name": "defaultSleep",
+            "filePath": "gitnexus-shared/src/integrations/resilient-fetch.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "kind": "same-name-across-source-files",
+        "alternatives": ["gitnexus-shared/src/integrations/retry.ts"],
+        "source": "gitnexus-shared/src/integrations/resilient-fetch.ts",
+        "symbol": "defaultSleep",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "symbol-02",
+      "category": "symbol",
+      "family": "hybridSearch",
+      "split": "dev",
+      "query": "hybridSearch",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "hybridSearch",
+            "filePath": "gitnexus/src/core/search/hybrid-search.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/hybrid-search.ts",
+        "symbol": "hybridSearch",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "english-02",
+      "category": "english",
+      "family": "hybridSearch",
+      "split": "dev",
+      "query": "run hybrid code search",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "hybridSearch",
+            "filePath": "gitnexus/src/core/search/hybrid-search.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/hybrid-search.ts",
+        "symbol": "hybridSearch",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "chinese-02",
+      "category": "chinese",
+      "family": "hybridSearch",
+      "split": "dev",
+      "query": "执行混合代码检索",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "hybridSearch",
+            "filePath": "gitnexus/src/core/search/hybrid-search.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/hybrid-search.ts",
+        "symbol": "hybridSearch",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "path-02",
+      "category": "path",
+      "family": "hybridSearch",
+      "split": "dev",
+      "query": "core/search/hybrid-search.ts hybridSearch",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "hybridSearch",
+            "filePath": "gitnexus/src/core/search/hybrid-search.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/hybrid-search.ts",
+        "symbol": "hybridSearch",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "ambiguity-02",
+      "category": "ambiguity",
+      "family": "wrapIndex",
+      "split": "dev",
+      "query": "wrapIndex",
+      "params": {
+        "task_context": "gitnexus-shared/src/scope-resolution/def-index.ts",
+        "goal": "Find the implementation in gitnexus-shared/src/scope-resolution/def-index.ts"
+      },
+      "targets": {
+        "definitions": [
+          {
+            "name": "wrapIndex",
+            "filePath": "gitnexus-shared/src/scope-resolution/def-index.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "kind": "same-name-across-source-files",
+        "alternatives": [
+          "gitnexus-shared/src/scope-resolution/method-dispatch-index.ts",
+          "gitnexus-shared/src/scope-resolution/module-scope-index.ts",
+          "gitnexus-shared/src/scope-resolution/position-index.ts",
+          "gitnexus-shared/src/scope-resolution/qualified-name-index.ts"
+        ],
+        "source": "gitnexus-shared/src/scope-resolution/def-index.ts",
+        "symbol": "wrapIndex",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "symbol-03",
+      "category": "symbol",
+      "family": "formatHybridResults",
+      "split": "dev",
+      "query": "formatHybridResults",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "formatHybridResults",
+            "filePath": "gitnexus/src/core/search/hybrid-search.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/hybrid-search.ts",
+        "symbol": "formatHybridResults",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "english-03",
+      "category": "english",
+      "family": "formatHybridResults",
+      "split": "dev",
+      "query": "format search results for language models",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "formatHybridResults",
+            "filePath": "gitnexus/src/core/search/hybrid-search.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/hybrid-search.ts",
+        "symbol": "formatHybridResults",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "chinese-03",
+      "category": "chinese",
+      "family": "formatHybridResults",
+      "split": "dev",
+      "query": "格式化代码检索结果",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "formatHybridResults",
+            "filePath": "gitnexus/src/core/search/hybrid-search.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/hybrid-search.ts",
+        "symbol": "formatHybridResults",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "path-03",
+      "category": "path",
+      "family": "formatHybridResults",
+      "split": "dev",
+      "query": "core/search/hybrid-search.ts formatHybridResults",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "formatHybridResults",
+            "filePath": "gitnexus/src/core/search/hybrid-search.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/hybrid-search.ts",
+        "symbol": "formatHybridResults",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "ambiguity-03",
+      "category": "ambiguity",
+      "family": "finalize",
+      "split": "dev",
+      "query": "finalize",
+      "params": {
+        "task_context": "gitnexus-shared/src/scope-resolution/finalize-algorithm.ts",
+        "goal": "Find the implementation in gitnexus-shared/src/scope-resolution/finalize-algorithm.ts"
+      },
+      "targets": {
+        "process_symbols": [
+          {
+            "name": "finalize",
+            "filePath": "gitnexus-shared/src/scope-resolution/finalize-algorithm.ts"
+          }
+        ],
+        "processes": [
+          {
+            "id": "proc_159_finalize"
+          },
+          {
+            "id": "proc_83_finalize"
+          },
+          {
+            "id": "proc_84_finalize"
+          }
+        ]
+      },
+      "annotation": {
+        "kind": "same-name-across-source-files",
+        "alternatives": [
+          "gitnexus/src/core/ingestion/binding-accumulator.ts",
+          "gitnexus/src/core/lbug/pdg-emit-sink.ts"
+        ],
+        "source": "gitnexus-shared/src/scope-resolution/finalize-algorithm.ts",
+        "symbol": "finalize",
+        "processMembership": [
+          {
+            "id": "proc_159_finalize",
+            "label": "Finalize → RequiredNumber"
+          },
+          {
+            "id": "proc_83_finalize",
+            "label": "Finalize → DeriveSimpleName"
+          },
+          {
+            "id": "proc_84_finalize",
+            "label": "Finalize → IsCallableOrTypeLike"
+          }
+        ],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "symbol-04",
+      "category": "symbol",
+      "family": "searchFTSFromLbug",
+      "split": "dev",
+      "query": "searchFTSFromLbug",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "searchFTSFromLbug",
+            "filePath": "gitnexus/src/core/search/bm25-index.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/bm25-index.ts",
+        "symbol": "searchFTSFromLbug",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "english-04",
+      "category": "english",
+      "family": "searchFTSFromLbug",
+      "split": "dev",
+      "query": "query full text indexes",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "searchFTSFromLbug",
+            "filePath": "gitnexus/src/core/search/bm25-index.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/bm25-index.ts",
+        "symbol": "searchFTSFromLbug",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "chinese-04",
+      "category": "chinese",
+      "family": "searchFTSFromLbug",
+      "split": "dev",
+      "query": "查询全文索引",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "searchFTSFromLbug",
+            "filePath": "gitnexus/src/core/search/bm25-index.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/bm25-index.ts",
+        "symbol": "searchFTSFromLbug",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "path-04",
+      "category": "path",
+      "family": "searchFTSFromLbug",
+      "split": "dev",
+      "query": "core/search/bm25-index.ts searchFTSFromLbug",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "searchFTSFromLbug",
+            "filePath": "gitnexus/src/core/search/bm25-index.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/bm25-index.ts",
+        "symbol": "searchFTSFromLbug",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "ambiguity-04",
+      "category": "ambiguity",
+      "family": "rangesEqual",
+      "split": "dev",
+      "query": "rangesEqual",
+      "params": {
+        "task_context": "gitnexus-shared/src/scope-resolution/scope-tree.ts",
+        "goal": "Find the implementation in gitnexus-shared/src/scope-resolution/scope-tree.ts"
+      },
+      "targets": {
+        "definitions": [
+          {
+            "name": "rangesEqual",
+            "filePath": "gitnexus-shared/src/scope-resolution/scope-tree.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "kind": "same-name-across-source-files",
+        "alternatives": ["gitnexus/src/core/ingestion/scope-extractor.ts"],
+        "source": "gitnexus-shared/src/scope-resolution/scope-tree.ts",
+        "symbol": "rangesEqual",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "symbol-05",
+      "category": "symbol",
+      "family": "createSearchFTSIndexes",
+      "split": "dev",
+      "query": "createSearchFTSIndexes",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "createSearchFTSIndexes",
+            "filePath": "gitnexus/src/core/search/fts-indexes.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/fts-indexes.ts",
+        "symbol": "createSearchFTSIndexes",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "english-05",
+      "category": "english",
+      "family": "createSearchFTSIndexes",
+      "split": "dev",
+      "query": "create full text search indexes",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "createSearchFTSIndexes",
+            "filePath": "gitnexus/src/core/search/fts-indexes.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/fts-indexes.ts",
+        "symbol": "createSearchFTSIndexes",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "chinese-05",
+      "category": "chinese",
+      "family": "createSearchFTSIndexes",
+      "split": "dev",
+      "query": "创建全文检索索引",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "createSearchFTSIndexes",
+            "filePath": "gitnexus/src/core/search/fts-indexes.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/fts-indexes.ts",
+        "symbol": "createSearchFTSIndexes",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "path-05",
+      "category": "path",
+      "family": "createSearchFTSIndexes",
+      "split": "dev",
+      "query": "core/search/fts-indexes.ts createSearchFTSIndexes",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "createSearchFTSIndexes",
+            "filePath": "gitnexus/src/core/search/fts-indexes.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/fts-indexes.ts",
+        "symbol": "createSearchFTSIndexes",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "ambiguity-05",
+      "category": "ambiguity",
+      "family": "formatElapsed",
+      "split": "dev",
+      "query": "formatElapsed",
+      "params": {
+        "task_context": "gitnexus-web/src/components/AnalyzeProgress.tsx",
+        "goal": "Find the implementation in gitnexus-web/src/components/AnalyzeProgress.tsx"
+      },
+      "targets": {
+        "definitions": [
+          {
+            "name": "formatElapsed",
+            "filePath": "gitnexus-web/src/components/AnalyzeProgress.tsx"
+          }
+        ]
+      },
+      "annotation": {
+        "kind": "same-name-across-source-files",
+        "alternatives": ["gitnexus/src/cli/format-elapsed.ts"],
+        "source": "gitnexus-web/src/components/AnalyzeProgress.tsx",
+        "symbol": "formatElapsed",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "symbol-06",
+      "category": "symbol",
+      "family": "verifySearchFTSIndexes",
+      "split": "dev",
+      "query": "verifySearchFTSIndexes",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "verifySearchFTSIndexes",
+            "filePath": "gitnexus/src/core/search/fts-indexes.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/fts-indexes.ts",
+        "symbol": "verifySearchFTSIndexes",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "english-06",
+      "category": "english",
+      "family": "verifySearchFTSIndexes",
+      "split": "dev",
+      "query": "verify indexed search fields",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "verifySearchFTSIndexes",
+            "filePath": "gitnexus/src/core/search/fts-indexes.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/fts-indexes.ts",
+        "symbol": "verifySearchFTSIndexes",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "chinese-06",
+      "category": "chinese",
+      "family": "verifySearchFTSIndexes",
+      "split": "dev",
+      "query": "验证检索索引字段",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "verifySearchFTSIndexes",
+            "filePath": "gitnexus/src/core/search/fts-indexes.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/fts-indexes.ts",
+        "symbol": "verifySearchFTSIndexes",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "path-06",
+      "category": "path",
+      "family": "verifySearchFTSIndexes",
+      "split": "dev",
+      "query": "core/search/fts-indexes.ts verifySearchFTSIndexes",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "verifySearchFTSIndexes",
+            "filePath": "gitnexus/src/core/search/fts-indexes.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/fts-indexes.ts",
+        "symbol": "verifySearchFTSIndexes",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "ambiguity-06",
+      "category": "ambiguity",
+      "family": "ProcessFlowModal",
+      "split": "dev",
+      "query": "ProcessFlowModal",
+      "params": {
+        "task_context": "gitnexus-web/src/components/MermaidDiagram.tsx",
+        "goal": "Find the implementation in gitnexus-web/src/components/MermaidDiagram.tsx"
+      },
+      "targets": {
+        "definitions": [
+          {
+            "name": "ProcessFlowModal",
+            "filePath": "gitnexus-web/src/components/MermaidDiagram.tsx"
+          }
+        ]
+      },
+      "annotation": {
+        "kind": "same-name-across-source-files",
+        "alternatives": ["gitnexus-web/src/components/ProcessFlowModal.tsx"],
+        "source": "gitnexus-web/src/components/MermaidDiagram.tsx",
+        "symbol": "ProcessFlowModal",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "symbol-07",
+      "category": "symbol",
+      "family": "segmentCjkSpans",
+      "split": "dev",
+      "query": "segmentCjkSpans",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "segmentCjkSpans",
+            "filePath": "gitnexus/src/core/search/cjk-segmentation.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/cjk-segmentation.ts",
+        "symbol": "segmentCjkSpans",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "english-07",
+      "category": "english",
+      "family": "segmentCjkSpans",
+      "split": "dev",
+      "query": "split Chinese spans into bigrams",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "segmentCjkSpans",
+            "filePath": "gitnexus/src/core/search/cjk-segmentation.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/cjk-segmentation.ts",
+        "symbol": "segmentCjkSpans",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "chinese-07",
+      "category": "chinese",
+      "family": "segmentCjkSpans",
+      "split": "dev",
+      "query": "将中文文本切成双字词",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "segmentCjkSpans",
+            "filePath": "gitnexus/src/core/search/cjk-segmentation.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/cjk-segmentation.ts",
+        "symbol": "segmentCjkSpans",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "path-07",
+      "category": "path",
+      "family": "segmentCjkSpans",
+      "split": "dev",
+      "query": "core/search/cjk-segmentation.ts segmentCjkSpans",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "segmentCjkSpans",
+            "filePath": "gitnexus/src/core/search/cjk-segmentation.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/cjk-segmentation.ts",
+        "symbol": "segmentCjkSpans",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "ambiguity-07",
+      "category": "ambiguity",
+      "family": "renderDiagram",
+      "split": "dev",
+      "query": "renderDiagram",
+      "params": {
+        "task_context": "gitnexus-web/src/components/MermaidDiagram.tsx",
+        "goal": "Find the implementation in gitnexus-web/src/components/MermaidDiagram.tsx"
+      },
+      "targets": {
+        "definitions": [
+          {
+            "name": "renderDiagram",
+            "filePath": "gitnexus-web/src/components/MermaidDiagram.tsx"
+          }
+        ]
+      },
+      "annotation": {
+        "kind": "same-name-across-source-files",
+        "alternatives": ["gitnexus-web/src/components/ProcessFlowModal.tsx"],
+        "source": "gitnexus-web/src/components/MermaidDiagram.tsx",
+        "symbol": "renderDiagram",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "symbol-08",
+      "category": "symbol",
+      "family": "getSearchFTSCjkSegmentation",
+      "split": "dev",
+      "query": "getSearchFTSCjkSegmentation",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "getSearchFTSCjkSegmentation",
+            "filePath": "gitnexus/src/core/search/cjk-segmentation.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/cjk-segmentation.ts",
+        "symbol": "getSearchFTSCjkSegmentation",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "english-08",
+      "category": "english",
+      "family": "getSearchFTSCjkSegmentation",
+      "split": "dev",
+      "query": "resolve Chinese search segmentation mode",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "getSearchFTSCjkSegmentation",
+            "filePath": "gitnexus/src/core/search/cjk-segmentation.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/cjk-segmentation.ts",
+        "symbol": "getSearchFTSCjkSegmentation",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "chinese-08",
+      "category": "chinese",
+      "family": "getSearchFTSCjkSegmentation",
+      "split": "dev",
+      "query": "读取中文检索分词模式",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "getSearchFTSCjkSegmentation",
+            "filePath": "gitnexus/src/core/search/cjk-segmentation.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/cjk-segmentation.ts",
+        "symbol": "getSearchFTSCjkSegmentation",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "path-08",
+      "category": "path",
+      "family": "getSearchFTSCjkSegmentation",
+      "split": "dev",
+      "query": "core/search/cjk-segmentation.ts getSearchFTSCjkSegmentation",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "getSearchFTSCjkSegmentation",
+            "filePath": "gitnexus/src/core/search/cjk-segmentation.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/cjk-segmentation.ts",
+        "symbol": "getSearchFTSCjkSegmentation",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "ambiguity-08",
+      "category": "ambiguity",
+      "family": "handleCopy",
+      "split": "dev",
+      "query": "handleCopy",
+      "params": {
+        "task_context": "gitnexus-web/src/components/OnboardingGuide.tsx",
+        "goal": "Find the implementation in gitnexus-web/src/components/OnboardingGuide.tsx"
+      },
+      "targets": {
+        "definitions": [
+          {
+            "name": "handleCopy",
+            "filePath": "gitnexus-web/src/components/OnboardingGuide.tsx"
+          }
+        ]
+      },
+      "annotation": {
+        "kind": "same-name-across-source-files",
+        "alternatives": ["gitnexus-web/src/components/MarkdownRenderer.tsx"],
+        "source": "gitnexus-web/src/components/OnboardingGuide.tsx",
+        "symbol": "handleCopy",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "symbol-09",
+      "category": "symbol",
+      "family": "getVectorMaxDistance",
+      "split": "dev",
+      "query": "getVectorMaxDistance",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "getVectorMaxDistance",
+            "filePath": "gitnexus/src/core/embeddings/config.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/embeddings/config.ts",
+        "symbol": "getVectorMaxDistance",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "english-09",
+      "category": "english",
+      "family": "getVectorMaxDistance",
+      "split": "dev",
+      "query": "resolve semantic distance threshold",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "getVectorMaxDistance",
+            "filePath": "gitnexus/src/core/embeddings/config.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/embeddings/config.ts",
+        "symbol": "getVectorMaxDistance",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "chinese-09",
+      "category": "chinese",
+      "family": "getVectorMaxDistance",
+      "split": "dev",
+      "query": "读取语义距离阈值",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "getVectorMaxDistance",
+            "filePath": "gitnexus/src/core/embeddings/config.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/embeddings/config.ts",
+        "symbol": "getVectorMaxDistance",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "path-09",
+      "category": "path",
+      "family": "getVectorMaxDistance",
+      "split": "dev",
+      "query": "core/embeddings/config.ts getVectorMaxDistance",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "getVectorMaxDistance",
+            "filePath": "gitnexus/src/core/embeddings/config.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/embeddings/config.ts",
+        "symbol": "getVectorMaxDistance",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "ambiguity-09",
+      "category": "ambiguity",
+      "family": "shouldIgnorePath",
+      "split": "dev",
+      "query": "shouldIgnorePath",
+      "params": {
+        "task_context": "gitnexus-web/src/config/ignore-service.ts",
+        "goal": "Find the implementation in gitnexus-web/src/config/ignore-service.ts"
+      },
+      "targets": {
+        "definitions": [
+          {
+            "name": "shouldIgnorePath",
+            "filePath": "gitnexus-web/src/config/ignore-service.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "kind": "same-name-across-source-files",
+        "alternatives": ["gitnexus/src/config/ignore-service.ts"],
+        "source": "gitnexus-web/src/config/ignore-service.ts",
+        "symbol": "shouldIgnorePath",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "symbol-10",
+      "category": "symbol",
+      "family": "rankExactEmbeddingRows",
+      "split": "dev",
+      "query": "rankExactEmbeddingRows",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "rankExactEmbeddingRows",
+            "filePath": "gitnexus/src/core/embeddings/exact-search.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/embeddings/exact-search.ts",
+        "symbol": "rankExactEmbeddingRows",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "english-10",
+      "category": "english",
+      "family": "rankExactEmbeddingRows",
+      "split": "dev",
+      "query": "rank vectors with exact distance scan",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "rankExactEmbeddingRows",
+            "filePath": "gitnexus/src/core/embeddings/exact-search.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/embeddings/exact-search.ts",
+        "symbol": "rankExactEmbeddingRows",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "chinese-10",
+      "category": "chinese",
+      "family": "rankExactEmbeddingRows",
+      "split": "dev",
+      "query": "通过精确距离扫描排序向量",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "rankExactEmbeddingRows",
+            "filePath": "gitnexus/src/core/embeddings/exact-search.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/embeddings/exact-search.ts",
+        "symbol": "rankExactEmbeddingRows",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "path-10",
+      "category": "path",
+      "family": "rankExactEmbeddingRows",
+      "split": "dev",
+      "query": "core/embeddings/exact-search.ts rankExactEmbeddingRows",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "rankExactEmbeddingRows",
+            "filePath": "gitnexus/src/core/embeddings/exact-search.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/embeddings/exact-search.ts",
+        "symbol": "rankExactEmbeddingRows",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "ambiguity-10",
+      "category": "ambiguity",
+      "family": "createKnowledgeGraph",
+      "split": "dev",
+      "query": "createKnowledgeGraph",
+      "params": {
+        "task_context": "gitnexus-web/src/core/graph/graph.ts",
+        "goal": "Find the implementation in gitnexus-web/src/core/graph/graph.ts"
+      },
+      "targets": {
+        "definitions": [
+          {
+            "name": "createKnowledgeGraph",
+            "filePath": "gitnexus-web/src/core/graph/graph.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "kind": "same-name-across-source-files",
+        "alternatives": ["gitnexus/src/core/graph/graph.ts"],
+        "source": "gitnexus-web/src/core/graph/graph.ts",
+        "symbol": "createKnowledgeGraph",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "symbol-11",
+      "category": "symbol",
+      "family": "httpEmbedQuery",
+      "split": "test",
+      "query": "httpEmbedQuery",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "httpEmbedQuery",
+            "filePath": "gitnexus/src/core/embeddings/http-client.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/embeddings/http-client.ts",
+        "symbol": "httpEmbedQuery",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "english-11",
+      "category": "english",
+      "family": "httpEmbedQuery",
+      "split": "test",
+      "query": "embed a search query through HTTP",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "httpEmbedQuery",
+            "filePath": "gitnexus/src/core/embeddings/http-client.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/embeddings/http-client.ts",
+        "symbol": "httpEmbedQuery",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "chinese-11",
+      "category": "chinese",
+      "family": "httpEmbedQuery",
+      "split": "test",
+      "query": "通过HTTP将查询向量化",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "httpEmbedQuery",
+            "filePath": "gitnexus/src/core/embeddings/http-client.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/embeddings/http-client.ts",
+        "symbol": "httpEmbedQuery",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "path-11",
+      "category": "path",
+      "family": "httpEmbedQuery",
+      "split": "test",
+      "query": "core/embeddings/http-client.ts httpEmbedQuery",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "httpEmbedQuery",
+            "filePath": "gitnexus/src/core/embeddings/http-client.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/embeddings/http-client.ts",
+        "symbol": "httpEmbedQuery",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "ambiguity-11",
+      "category": "ambiguity",
+      "family": "addNode",
+      "split": "test",
+      "query": "addNode",
+      "params": {
+        "task_context": "gitnexus-web/src/core/graph/graph.ts",
+        "goal": "Find the implementation in gitnexus-web/src/core/graph/graph.ts"
+      },
+      "targets": {
+        "definitions": [
+          {
+            "name": "addNode",
+            "filePath": "gitnexus-web/src/core/graph/graph.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "kind": "same-name-across-source-files",
+        "alternatives": [
+          "gitnexus/src/core/graph/graph.ts",
+          "gitnexus/src/core/lbug/pdg-emit-sink.ts"
+        ],
+        "source": "gitnexus-web/src/core/graph/graph.ts",
+        "symbol": "addNode",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "symbol-12",
+      "category": "symbol",
+      "family": "httpEmbed",
+      "split": "test",
+      "query": "httpEmbed",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "httpEmbed",
+            "filePath": "gitnexus/src/core/embeddings/http-client.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/embeddings/http-client.ts",
+        "symbol": "httpEmbed",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "english-12",
+      "category": "english",
+      "family": "httpEmbed",
+      "split": "test",
+      "query": "batch embed source documents through HTTP",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "httpEmbed",
+            "filePath": "gitnexus/src/core/embeddings/http-client.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/embeddings/http-client.ts",
+        "symbol": "httpEmbed",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "chinese-12",
+      "category": "chinese",
+      "family": "httpEmbed",
+      "split": "test",
+      "query": "通过HTTP批量向量化代码",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "httpEmbed",
+            "filePath": "gitnexus/src/core/embeddings/http-client.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/embeddings/http-client.ts",
+        "symbol": "httpEmbed",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "path-12",
+      "category": "path",
+      "family": "httpEmbed",
+      "split": "test",
+      "query": "core/embeddings/http-client.ts httpEmbed",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "httpEmbed",
+            "filePath": "gitnexus/src/core/embeddings/http-client.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/embeddings/http-client.ts",
+        "symbol": "httpEmbed",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "ambiguity-12",
+      "category": "ambiguity",
+      "family": "addRelationship",
+      "split": "test",
+      "query": "addRelationship",
+      "params": {
+        "task_context": "gitnexus-web/src/core/graph/graph.ts",
+        "goal": "Find the implementation in gitnexus-web/src/core/graph/graph.ts"
+      },
+      "targets": {
+        "definitions": [
+          {
+            "name": "addRelationship",
+            "filePath": "gitnexus-web/src/core/graph/graph.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "kind": "same-name-across-source-files",
+        "alternatives": [
+          "gitnexus/src/core/graph/graph.ts",
+          "gitnexus/src/core/lbug/pdg-emit-sink.ts"
+        ],
+        "source": "gitnexus-web/src/core/graph/graph.ts",
+        "symbol": "addRelationship",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "symbol-13",
+      "category": "symbol",
+      "family": "safeUrl",
+      "split": "test",
+      "query": "safeUrl",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "safeUrl",
+            "filePath": "gitnexus/src/core/embeddings/http-client.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/embeddings/http-client.ts",
+        "symbol": "safeUrl",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "english-13",
+      "category": "english",
+      "family": "safeUrl",
+      "split": "test",
+      "query": "mask credentials in endpoint URLs",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "safeUrl",
+            "filePath": "gitnexus/src/core/embeddings/http-client.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/embeddings/http-client.ts",
+        "symbol": "safeUrl",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "chinese-13",
+      "category": "chinese",
+      "family": "safeUrl",
+      "split": "test",
+      "query": "隐藏端点地址中的凭证",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "safeUrl",
+            "filePath": "gitnexus/src/core/embeddings/http-client.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/embeddings/http-client.ts",
+        "symbol": "safeUrl",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "path-13",
+      "category": "path",
+      "family": "safeUrl",
+      "split": "test",
+      "query": "core/embeddings/http-client.ts safeUrl",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "safeUrl",
+            "filePath": "gitnexus/src/core/embeddings/http-client.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/embeddings/http-client.ts",
+        "symbol": "safeUrl",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "ambiguity-13",
+      "category": "ambiguity",
+      "family": "buildEnrichmentPrompt",
+      "split": "test",
+      "query": "buildEnrichmentPrompt",
+      "params": {
+        "task_context": "gitnexus-web/src/core/ingestion/cluster-enricher.ts",
+        "goal": "Find the implementation in gitnexus-web/src/core/ingestion/cluster-enricher.ts"
+      },
+      "targets": {
+        "definitions": [
+          {
+            "name": "buildEnrichmentPrompt",
+            "filePath": "gitnexus-web/src/core/ingestion/cluster-enricher.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "kind": "same-name-across-source-files",
+        "alternatives": ["gitnexus/src/core/ingestion/cluster-enricher.ts"],
+        "source": "gitnexus-web/src/core/ingestion/cluster-enricher.ts",
+        "symbol": "buildEnrichmentPrompt",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "symbol-14",
+      "category": "symbol",
+      "family": "getHttpDimensions",
+      "split": "test",
+      "query": "getHttpDimensions",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "getHttpDimensions",
+            "filePath": "gitnexus/src/core/embeddings/http-client.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/embeddings/http-client.ts",
+        "symbol": "getHttpDimensions",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "english-14",
+      "category": "english",
+      "family": "getHttpDimensions",
+      "split": "test",
+      "query": "get configured HTTP embedding dimensions",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "getHttpDimensions",
+            "filePath": "gitnexus/src/core/embeddings/http-client.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/embeddings/http-client.ts",
+        "symbol": "getHttpDimensions",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "chinese-14",
+      "category": "chinese",
+      "family": "getHttpDimensions",
+      "split": "test",
+      "query": "获取HTTP向量维度配置",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "getHttpDimensions",
+            "filePath": "gitnexus/src/core/embeddings/http-client.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/embeddings/http-client.ts",
+        "symbol": "getHttpDimensions",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "path-14",
+      "category": "path",
+      "family": "getHttpDimensions",
+      "split": "test",
+      "query": "core/embeddings/http-client.ts getHttpDimensions",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "getHttpDimensions",
+            "filePath": "gitnexus/src/core/embeddings/http-client.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/embeddings/http-client.ts",
+        "symbol": "getHttpDimensions",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "ambiguity-14",
+      "category": "ambiguity",
+      "family": "parseEnrichmentResponse",
+      "split": "test",
+      "query": "parseEnrichmentResponse",
+      "params": {
+        "task_context": "gitnexus-web/src/core/ingestion/cluster-enricher.ts",
+        "goal": "Find the implementation in gitnexus-web/src/core/ingestion/cluster-enricher.ts"
+      },
+      "targets": {
+        "definitions": [
+          {
+            "name": "parseEnrichmentResponse",
+            "filePath": "gitnexus-web/src/core/ingestion/cluster-enricher.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "kind": "same-name-across-source-files",
+        "alternatives": ["gitnexus/src/core/ingestion/cluster-enricher.ts"],
+        "source": "gitnexus-web/src/core/ingestion/cluster-enricher.ts",
+        "symbol": "parseEnrichmentResponse",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "symbol-15",
+      "category": "symbol",
+      "family": "isHttpMode",
+      "split": "test",
+      "query": "isHttpMode",
+      "params": {},
+      "targets": {
+        "process_symbols": [
+          {
+            "name": "isHttpMode",
+            "filePath": "gitnexus/src/core/embeddings/http-client.ts"
+          }
+        ],
+        "processes": [
+          {
+            "id": "proc_114_runembeddingpipeline"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/embeddings/http-client.ts",
+        "symbol": "isHttpMode",
+        "processMembership": [
+          {
+            "id": "proc_114_runembeddingpipeline",
+            "label": "RunEmbeddingPipeline → ReadConfig"
+          }
+        ],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "english-15",
+      "category": "english",
+      "family": "isHttpMode",
+      "split": "test",
+      "query": "detect remote embedding configuration",
+      "params": {},
+      "targets": {
+        "process_symbols": [
+          {
+            "name": "isHttpMode",
+            "filePath": "gitnexus/src/core/embeddings/http-client.ts"
+          }
+        ],
+        "processes": [
+          {
+            "id": "proc_114_runembeddingpipeline"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/embeddings/http-client.ts",
+        "symbol": "isHttpMode",
+        "processMembership": [
+          {
+            "id": "proc_114_runembeddingpipeline",
+            "label": "RunEmbeddingPipeline → ReadConfig"
+          }
+        ],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "chinese-15",
+      "category": "chinese",
+      "family": "isHttpMode",
+      "split": "test",
+      "query": "检测远程向量服务配置",
+      "params": {},
+      "targets": {
+        "process_symbols": [
+          {
+            "name": "isHttpMode",
+            "filePath": "gitnexus/src/core/embeddings/http-client.ts"
+          }
+        ],
+        "processes": [
+          {
+            "id": "proc_114_runembeddingpipeline"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/embeddings/http-client.ts",
+        "symbol": "isHttpMode",
+        "processMembership": [
+          {
+            "id": "proc_114_runembeddingpipeline",
+            "label": "RunEmbeddingPipeline → ReadConfig"
+          }
+        ],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "path-15",
+      "category": "path",
+      "family": "isHttpMode",
+      "split": "test",
+      "query": "core/embeddings/http-client.ts isHttpMode",
+      "params": {},
+      "targets": {
+        "process_symbols": [
+          {
+            "name": "isHttpMode",
+            "filePath": "gitnexus/src/core/embeddings/http-client.ts"
+          }
+        ],
+        "processes": [
+          {
+            "id": "proc_114_runembeddingpipeline"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/embeddings/http-client.ts",
+        "symbol": "isHttpMode",
+        "processMembership": [
+          {
+            "id": "proc_114_runembeddingpipeline",
+            "label": "RunEmbeddingPipeline → ReadConfig"
+          }
+        ],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "ambiguity-15",
+      "category": "ambiguity",
+      "family": "enrichClusters",
+      "split": "test",
+      "query": "enrichClusters",
+      "params": {
+        "task_context": "gitnexus-web/src/core/ingestion/cluster-enricher.ts",
+        "goal": "Find the implementation in gitnexus-web/src/core/ingestion/cluster-enricher.ts"
+      },
+      "targets": {
+        "definitions": [
+          {
+            "name": "enrichClusters",
+            "filePath": "gitnexus-web/src/core/ingestion/cluster-enricher.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "kind": "same-name-across-source-files",
+        "alternatives": ["gitnexus/src/core/ingestion/cluster-enricher.ts"],
+        "source": "gitnexus-web/src/core/ingestion/cluster-enricher.ts",
+        "symbol": "enrichClusters",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "symbol-16",
+      "category": "symbol",
+      "family": "resolveEmbeddingConfig",
+      "split": "test",
+      "query": "resolveEmbeddingConfig",
+      "params": {},
+      "targets": {
+        "process_symbols": [
+          {
+            "name": "resolveEmbeddingConfig",
+            "filePath": "gitnexus/src/core/embeddings/config.ts"
+          }
+        ],
+        "processes": [
+          {
+            "id": "proc_268_doctorcommand"
+          },
+          {
+            "id": "proc_267_doctorcommand"
+          },
+          {
+            "id": "proc_117_runembeddingpipeline"
+          },
+          {
+            "id": "proc_115_runembeddingpipeline"
+          },
+          {
+            "id": "proc_116_runembeddingpipeline"
+          },
+          {
+            "id": "proc_266_doctorcommand"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/embeddings/config.ts",
+        "symbol": "resolveEmbeddingConfig",
+        "processMembership": [
+          {
+            "id": "proc_268_doctorcommand",
+            "label": "DoctorCommand → ParseDevice"
+          },
+          {
+            "id": "proc_267_doctorcommand",
+            "label": "DoctorCommand → DefaultEmbeddingThreads"
+          },
+          {
+            "id": "proc_117_runembeddingpipeline",
+            "label": "RunEmbeddingPipeline → ParseDevice"
+          },
+          {
+            "id": "proc_115_runembeddingpipeline",
+            "label": "RunEmbeddingPipeline → ParsePositiveInt"
+          },
+          {
+            "id": "proc_116_runembeddingpipeline",
+            "label": "RunEmbeddingPipeline → DefaultEmbeddingThreads"
+          },
+          {
+            "id": "proc_266_doctorcommand",
+            "label": "DoctorCommand → ParsePositiveInt"
+          }
+        ],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "english-16",
+      "category": "english",
+      "family": "resolveEmbeddingConfig",
+      "split": "test",
+      "query": "resolve embedding batch size and device",
+      "params": {},
+      "targets": {
+        "process_symbols": [
+          {
+            "name": "resolveEmbeddingConfig",
+            "filePath": "gitnexus/src/core/embeddings/config.ts"
+          }
+        ],
+        "processes": [
+          {
+            "id": "proc_117_runembeddingpipeline"
+          },
+          {
+            "id": "proc_267_doctorcommand"
+          },
+          {
+            "id": "proc_115_runembeddingpipeline"
+          },
+          {
+            "id": "proc_116_runembeddingpipeline"
+          },
+          {
+            "id": "proc_266_doctorcommand"
+          },
+          {
+            "id": "proc_268_doctorcommand"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/embeddings/config.ts",
+        "symbol": "resolveEmbeddingConfig",
+        "processMembership": [
+          {
+            "id": "proc_117_runembeddingpipeline",
+            "label": "RunEmbeddingPipeline → ParseDevice"
+          },
+          {
+            "id": "proc_267_doctorcommand",
+            "label": "DoctorCommand → DefaultEmbeddingThreads"
+          },
+          {
+            "id": "proc_115_runembeddingpipeline",
+            "label": "RunEmbeddingPipeline → ParsePositiveInt"
+          },
+          {
+            "id": "proc_116_runembeddingpipeline",
+            "label": "RunEmbeddingPipeline → DefaultEmbeddingThreads"
+          },
+          {
+            "id": "proc_266_doctorcommand",
+            "label": "DoctorCommand → ParsePositiveInt"
+          },
+          {
+            "id": "proc_268_doctorcommand",
+            "label": "DoctorCommand → ParseDevice"
+          }
+        ],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "chinese-16",
+      "category": "chinese",
+      "family": "resolveEmbeddingConfig",
+      "split": "test",
+      "query": "解析向量批次和设备配置",
+      "params": {},
+      "targets": {
+        "process_symbols": [
+          {
+            "name": "resolveEmbeddingConfig",
+            "filePath": "gitnexus/src/core/embeddings/config.ts"
+          }
+        ],
+        "processes": [
+          {
+            "id": "proc_267_doctorcommand"
+          },
+          {
+            "id": "proc_268_doctorcommand"
+          },
+          {
+            "id": "proc_117_runembeddingpipeline"
+          },
+          {
+            "id": "proc_115_runembeddingpipeline"
+          },
+          {
+            "id": "proc_116_runembeddingpipeline"
+          },
+          {
+            "id": "proc_266_doctorcommand"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/embeddings/config.ts",
+        "symbol": "resolveEmbeddingConfig",
+        "processMembership": [
+          {
+            "id": "proc_267_doctorcommand",
+            "label": "DoctorCommand → DefaultEmbeddingThreads"
+          },
+          {
+            "id": "proc_268_doctorcommand",
+            "label": "DoctorCommand → ParseDevice"
+          },
+          {
+            "id": "proc_117_runembeddingpipeline",
+            "label": "RunEmbeddingPipeline → ParseDevice"
+          },
+          {
+            "id": "proc_115_runembeddingpipeline",
+            "label": "RunEmbeddingPipeline → ParsePositiveInt"
+          },
+          {
+            "id": "proc_116_runembeddingpipeline",
+            "label": "RunEmbeddingPipeline → DefaultEmbeddingThreads"
+          },
+          {
+            "id": "proc_266_doctorcommand",
+            "label": "DoctorCommand → ParsePositiveInt"
+          }
+        ],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "path-16",
+      "category": "path",
+      "family": "resolveEmbeddingConfig",
+      "split": "test",
+      "query": "core/embeddings/config.ts resolveEmbeddingConfig",
+      "params": {},
+      "targets": {
+        "process_symbols": [
+          {
+            "name": "resolveEmbeddingConfig",
+            "filePath": "gitnexus/src/core/embeddings/config.ts"
+          }
+        ],
+        "processes": [
+          {
+            "id": "proc_267_doctorcommand"
+          },
+          {
+            "id": "proc_268_doctorcommand"
+          },
+          {
+            "id": "proc_117_runembeddingpipeline"
+          },
+          {
+            "id": "proc_115_runembeddingpipeline"
+          },
+          {
+            "id": "proc_116_runembeddingpipeline"
+          },
+          {
+            "id": "proc_266_doctorcommand"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/embeddings/config.ts",
+        "symbol": "resolveEmbeddingConfig",
+        "processMembership": [
+          {
+            "id": "proc_267_doctorcommand",
+            "label": "DoctorCommand → DefaultEmbeddingThreads"
+          },
+          {
+            "id": "proc_268_doctorcommand",
+            "label": "DoctorCommand → ParseDevice"
+          },
+          {
+            "id": "proc_117_runembeddingpipeline",
+            "label": "RunEmbeddingPipeline → ParseDevice"
+          },
+          {
+            "id": "proc_115_runembeddingpipeline",
+            "label": "RunEmbeddingPipeline → ParsePositiveInt"
+          },
+          {
+            "id": "proc_116_runembeddingpipeline",
+            "label": "RunEmbeddingPipeline → DefaultEmbeddingThreads"
+          },
+          {
+            "id": "proc_266_doctorcommand",
+            "label": "DoctorCommand → ParsePositiveInt"
+          }
+        ],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "ambiguity-16",
+      "category": "ambiguity",
+      "family": "enrichClustersBatch",
+      "split": "test",
+      "query": "enrichClustersBatch",
+      "params": {
+        "task_context": "gitnexus-web/src/core/ingestion/cluster-enricher.ts",
+        "goal": "Find the implementation in gitnexus-web/src/core/ingestion/cluster-enricher.ts"
+      },
+      "targets": {
+        "definitions": [
+          {
+            "name": "enrichClustersBatch",
+            "filePath": "gitnexus-web/src/core/ingestion/cluster-enricher.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "kind": "same-name-across-source-files",
+        "alternatives": ["gitnexus/src/core/ingestion/cluster-enricher.ts"],
+        "source": "gitnexus-web/src/core/ingestion/cluster-enricher.ts",
+        "symbol": "enrichClustersBatch",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "symbol-17",
+      "category": "symbol",
+      "family": "initialiseSearchFTSStemmer",
+      "split": "test",
+      "query": "initialiseSearchFTSStemmer",
+      "params": {},
+      "targets": {
+        "process_symbols": [
+          {
+            "name": "initialiseSearchFTSStemmer",
+            "filePath": "gitnexus/src/core/search/fts-indexes.ts"
+          }
+        ],
+        "processes": [
+          {
+            "id": "proc_227_runfullanalysis"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/fts-indexes.ts",
+        "symbol": "initialiseSearchFTSStemmer",
+        "processMembership": [
+          {
+            "id": "proc_227_runfullanalysis",
+            "label": "RunFullAnalysis → ResolveFTSStemmer"
+          }
+        ],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "english-17",
+      "category": "english",
+      "family": "initialiseSearchFTSStemmer",
+      "split": "test",
+      "query": "validate configured full text stemmer",
+      "params": {},
+      "targets": {
+        "process_symbols": [
+          {
+            "name": "initialiseSearchFTSStemmer",
+            "filePath": "gitnexus/src/core/search/fts-indexes.ts"
+          }
+        ],
+        "processes": [
+          {
+            "id": "proc_227_runfullanalysis"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/fts-indexes.ts",
+        "symbol": "initialiseSearchFTSStemmer",
+        "processMembership": [
+          {
+            "id": "proc_227_runfullanalysis",
+            "label": "RunFullAnalysis → ResolveFTSStemmer"
+          }
+        ],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "chinese-17",
+      "category": "chinese",
+      "family": "initialiseSearchFTSStemmer",
+      "split": "test",
+      "query": "验证全文检索词干配置",
+      "params": {},
+      "targets": {
+        "process_symbols": [
+          {
+            "name": "initialiseSearchFTSStemmer",
+            "filePath": "gitnexus/src/core/search/fts-indexes.ts"
+          }
+        ],
+        "processes": [
+          {
+            "id": "proc_227_runfullanalysis"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/fts-indexes.ts",
+        "symbol": "initialiseSearchFTSStemmer",
+        "processMembership": [
+          {
+            "id": "proc_227_runfullanalysis",
+            "label": "RunFullAnalysis → ResolveFTSStemmer"
+          }
+        ],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "path-17",
+      "category": "path",
+      "family": "initialiseSearchFTSStemmer",
+      "split": "test",
+      "query": "core/search/fts-indexes.ts initialiseSearchFTSStemmer",
+      "params": {},
+      "targets": {
+        "process_symbols": [
+          {
+            "name": "initialiseSearchFTSStemmer",
+            "filePath": "gitnexus/src/core/search/fts-indexes.ts"
+          }
+        ],
+        "processes": [
+          {
+            "id": "proc_227_runfullanalysis"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/fts-indexes.ts",
+        "symbol": "initialiseSearchFTSStemmer",
+        "processMembership": [
+          {
+            "id": "proc_227_runfullanalysis",
+            "label": "RunFullAnalysis → ResolveFTSStemmer"
+          }
+        ],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "ambiguity-17",
+      "category": "ambiguity",
+      "family": "calculateNodeSize",
+      "split": "test",
+      "query": "calculateNodeSize",
+      "params": {
+        "task_context": "gitnexus-web/src/lib/circles-layout.ts",
+        "goal": "Find the implementation in gitnexus-web/src/lib/circles-layout.ts"
+      },
+      "targets": {
+        "definitions": [
+          {
+            "name": "calculateNodeSize",
+            "filePath": "gitnexus-web/src/lib/circles-layout.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "kind": "same-name-across-source-files",
+        "alternatives": ["gitnexus-web/src/lib/tree-layout.ts"],
+        "source": "gitnexus-web/src/lib/circles-layout.ts",
+        "symbol": "calculateNodeSize",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "symbol-18",
+      "category": "symbol",
+      "family": "isHybridSearchReady",
+      "split": "test",
+      "query": "isHybridSearchReady",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "isHybridSearchReady",
+            "filePath": "gitnexus/src/core/search/hybrid-search.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/hybrid-search.ts",
+        "symbol": "isHybridSearchReady",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "english-18",
+      "category": "english",
+      "family": "isHybridSearchReady",
+      "split": "test",
+      "query": "check hybrid search readiness",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "isHybridSearchReady",
+            "filePath": "gitnexus/src/core/search/hybrid-search.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/hybrid-search.ts",
+        "symbol": "isHybridSearchReady",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "chinese-18",
+      "category": "chinese",
+      "family": "isHybridSearchReady",
+      "split": "test",
+      "query": "检查混合检索准备状态",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "isHybridSearchReady",
+            "filePath": "gitnexus/src/core/search/hybrid-search.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/hybrid-search.ts",
+        "symbol": "isHybridSearchReady",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "path-18",
+      "category": "path",
+      "family": "isHybridSearchReady",
+      "split": "test",
+      "query": "core/search/hybrid-search.ts isHybridSearchReady",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "isHybridSearchReady",
+            "filePath": "gitnexus/src/core/search/hybrid-search.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/hybrid-search.ts",
+        "symbol": "isHybridSearchReady",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "ambiguity-18",
+      "category": "ambiguity",
+      "family": "deterministicHash",
+      "split": "test",
+      "query": "deterministicHash",
+      "params": {
+        "task_context": "gitnexus-web/src/lib/circles-layout.ts",
+        "goal": "Find the implementation in gitnexus-web/src/lib/circles-layout.ts"
+      },
+      "targets": {
+        "process_symbols": [
+          {
+            "name": "deterministicHash",
+            "filePath": "gitnexus-web/src/lib/circles-layout.ts"
+          }
+        ],
+        "processes": [
+          {
+            "id": "proc_182_graphcanvas"
+          }
+        ]
+      },
+      "annotation": {
+        "kind": "same-name-across-source-files",
+        "alternatives": ["gitnexus-web/src/lib/tree-layout.ts"],
+        "source": "gitnexus-web/src/lib/circles-layout.ts",
+        "symbol": "deterministicHash",
+        "processMembership": [
+          {
+            "id": "proc_182_graphcanvas",
+            "label": "GraphCanvas → DeterministicHash"
+          }
+        ],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "symbol-19",
+      "category": "symbol",
+      "family": "containsCjkIdeograph",
+      "split": "test",
+      "query": "containsCjkIdeograph",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "containsCjkIdeograph",
+            "filePath": "gitnexus/src/core/search/cjk-segmentation.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/cjk-segmentation.ts",
+        "symbol": "containsCjkIdeograph",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "english-19",
+      "category": "english",
+      "family": "containsCjkIdeograph",
+      "split": "test",
+      "query": "detect Chinese ideograph characters",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "containsCjkIdeograph",
+            "filePath": "gitnexus/src/core/search/cjk-segmentation.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/cjk-segmentation.ts",
+        "symbol": "containsCjkIdeograph",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "chinese-19",
+      "category": "chinese",
+      "family": "containsCjkIdeograph",
+      "split": "test",
+      "query": "检测中文汉字字符",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "containsCjkIdeograph",
+            "filePath": "gitnexus/src/core/search/cjk-segmentation.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/cjk-segmentation.ts",
+        "symbol": "containsCjkIdeograph",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "path-19",
+      "category": "path",
+      "family": "containsCjkIdeograph",
+      "split": "test",
+      "query": "core/search/cjk-segmentation.ts containsCjkIdeograph",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "containsCjkIdeograph",
+            "filePath": "gitnexus/src/core/search/cjk-segmentation.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/cjk-segmentation.ts",
+        "symbol": "containsCjkIdeograph",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "ambiguity-19",
+      "category": "ambiguity",
+      "family": "buildHierarchyMaps",
+      "split": "test",
+      "query": "buildHierarchyMaps",
+      "params": {
+        "task_context": "gitnexus-web/src/lib/circles-layout.ts",
+        "goal": "Find the implementation in gitnexus-web/src/lib/circles-layout.ts"
+      },
+      "targets": {
+        "process_symbols": [
+          {
+            "name": "buildHierarchyMaps",
+            "filePath": "gitnexus-web/src/lib/circles-layout.ts"
+          }
+        ],
+        "processes": [
+          {
+            "id": "proc_181_graphcanvas"
+          }
+        ]
+      },
+      "annotation": {
+        "kind": "same-name-across-source-files",
+        "alternatives": ["gitnexus-web/src/lib/tree-layout.ts"],
+        "source": "gitnexus-web/src/lib/circles-layout.ts",
+        "symbol": "buildHierarchyMaps",
+        "processMembership": [
+          {
+            "id": "proc_181_graphcanvas",
+            "label": "GraphCanvas → BuildHierarchyMaps"
+          }
+        ],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "symbol-20",
+      "category": "symbol",
+      "family": "cjkSegmentationModeMismatch",
+      "split": "test",
+      "query": "cjkSegmentationModeMismatch",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "cjkSegmentationModeMismatch",
+            "filePath": "gitnexus/src/core/search/cjk-segmentation.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/cjk-segmentation.ts",
+        "symbol": "cjkSegmentationModeMismatch",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "english-20",
+      "category": "english",
+      "family": "cjkSegmentationModeMismatch",
+      "split": "test",
+      "query": "detect index segmentation mismatch",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "cjkSegmentationModeMismatch",
+            "filePath": "gitnexus/src/core/search/cjk-segmentation.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/cjk-segmentation.ts",
+        "symbol": "cjkSegmentationModeMismatch",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "chinese-20",
+      "category": "chinese",
+      "family": "cjkSegmentationModeMismatch",
+      "split": "test",
+      "query": "检测索引分词模式不一致",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "cjkSegmentationModeMismatch",
+            "filePath": "gitnexus/src/core/search/cjk-segmentation.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/cjk-segmentation.ts",
+        "symbol": "cjkSegmentationModeMismatch",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "path-20",
+      "category": "path",
+      "family": "cjkSegmentationModeMismatch",
+      "split": "test",
+      "query": "core/search/cjk-segmentation.ts cjkSegmentationModeMismatch",
+      "params": {},
+      "targets": {
+        "definitions": [
+          {
+            "name": "cjkSegmentationModeMismatch",
+            "filePath": "gitnexus/src/core/search/cjk-segmentation.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "source": "gitnexus/src/core/search/cjk-segmentation.ts",
+        "symbol": "cjkSegmentationModeMismatch",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "ambiguity-20",
+      "category": "ambiguity",
+      "family": "makeNode",
+      "split": "test",
+      "query": "makeNode",
+      "params": {
+        "task_context": "gitnexus-web/src/lib/graph-adapter.test.ts",
+        "goal": "Find the implementation in gitnexus-web/src/lib/graph-adapter.test.ts"
+      },
+      "targets": {
+        "definitions": [
+          {
+            "name": "makeNode",
+            "filePath": "gitnexus-web/src/lib/graph-adapter.test.ts"
+          }
+        ]
+      },
+      "annotation": {
+        "kind": "same-name-across-source-files",
+        "alternatives": ["gitnexus-web/src/lib/tree-layout.test.ts"],
+        "source": "gitnexus-web/src/lib/graph-adapter.test.ts",
+        "symbol": "makeNode",
+        "processMembership": [],
+        "indexCommit": "ec1e347a0",
+        "review": "source existence and graph STEP_IN_PROCESS checked; relevance labels are starter, not independent expert review"
+      }
+    },
+    {
+      "id": "negative-01",
+      "category": "negative",
+      "family": "negative-01",
+      "split": "dev",
+      "query": "decodeBitcoinLightningInvoice",
+      "targets": {
+        "definitions": [],
+        "process_symbols": [],
+        "processes": []
+      },
+      "expected": "no_answer",
+      "annotation": {
+        "kind": "unsupported-domain",
+        "rationale": "This repository does not implement the requested domain capability."
+      }
+    },
+    {
+      "id": "negative-02",
+      "category": "negative",
+      "family": "negative-02",
+      "split": "dev",
+      "query": "renderDICOMVoxelVolume",
+      "targets": {
+        "definitions": [],
+        "process_symbols": [],
+        "processes": []
+      },
+      "expected": "no_answer",
+      "annotation": {
+        "kind": "unsupported-domain",
+        "rationale": "This repository does not implement the requested domain capability."
+      }
+    },
+    {
+      "id": "negative-03",
+      "category": "negative",
+      "family": "negative-03",
+      "split": "dev",
+      "query": "calculateSatelliteOrbitalElements",
+      "targets": {
+        "definitions": [],
+        "process_symbols": [],
+        "processes": []
+      },
+      "expected": "no_answer",
+      "annotation": {
+        "kind": "unsupported-domain",
+        "rationale": "This repository does not implement the requested domain capability."
+      }
+    },
+    {
+      "id": "negative-04",
+      "category": "negative",
+      "family": "negative-04",
+      "split": "dev",
+      "query": "compileSoliditySmartContract",
+      "targets": {
+        "definitions": [],
+        "process_symbols": [],
+        "processes": []
+      },
+      "expected": "no_answer",
+      "annotation": {
+        "kind": "unsupported-domain",
+        "rationale": "This repository does not implement the requested domain capability."
+      }
+    },
+    {
+      "id": "negative-05",
+      "category": "negative",
+      "family": "negative-05",
+      "split": "dev",
+      "query": "scheduleInsulinPumpBolus",
+      "targets": {
+        "definitions": [],
+        "process_symbols": [],
+        "processes": []
+      },
+      "expected": "no_answer",
+      "annotation": {
+        "kind": "unsupported-domain",
+        "rationale": "This repository does not implement the requested domain capability."
+      }
+    },
+    {
+      "id": "negative-06",
+      "category": "negative",
+      "family": "negative-06",
+      "split": "dev",
+      "query": "parseHL7FHIRPatientBundle",
+      "targets": {
+        "definitions": [],
+        "process_symbols": [],
+        "processes": []
+      },
+      "expected": "no_answer",
+      "annotation": {
+        "kind": "unsupported-domain",
+        "rationale": "This repository does not implement the requested domain capability."
+      }
+    },
+    {
+      "id": "negative-07",
+      "category": "negative",
+      "family": "negative-07",
+      "split": "dev",
+      "query": "simulateQuantumQubitCircuit",
+      "targets": {
+        "definitions": [],
+        "process_symbols": [],
+        "processes": []
+      },
+      "expected": "no_answer",
+      "annotation": {
+        "kind": "unsupported-domain",
+        "rationale": "This repository does not implement the requested domain capability."
+      }
+    },
+    {
+      "id": "negative-08",
+      "category": "negative",
+      "family": "negative-08",
+      "split": "dev",
+      "query": "generateMinecraftRedstoneCircuit",
+      "targets": {
+        "definitions": [],
+        "process_symbols": [],
+        "processes": []
+      },
+      "expected": "no_answer",
+      "annotation": {
+        "kind": "unsupported-domain",
+        "rationale": "This repository does not implement the requested domain capability."
+      }
+    },
+    {
+      "id": "negative-09",
+      "category": "negative",
+      "family": "negative-09",
+      "split": "dev",
+      "query": "estimateMortgageAmortization",
+      "targets": {
+        "definitions": [],
+        "process_symbols": [],
+        "processes": []
+      },
+      "expected": "no_answer",
+      "annotation": {
+        "kind": "unsupported-domain",
+        "rationale": "This repository does not implement the requested domain capability."
+      }
+    },
+    {
+      "id": "negative-10",
+      "category": "negative",
+      "family": "negative-10",
+      "split": "dev",
+      "query": "solveSudokuDancingLinks",
+      "targets": {
+        "definitions": [],
+        "process_symbols": [],
+        "processes": []
+      },
+      "expected": "no_answer",
+      "annotation": {
+        "kind": "unsupported-domain",
+        "rationale": "This repository does not implement the requested domain capability."
+      }
+    },
+    {
+      "id": "negative-11",
+      "category": "negative",
+      "family": "negative-11",
+      "split": "test",
+      "query": "synthesizeMidiPianoWaveform",
+      "targets": {
+        "definitions": [],
+        "process_symbols": [],
+        "processes": []
+      },
+      "expected": "no_answer",
+      "annotation": {
+        "kind": "unsupported-domain",
+        "rationale": "This repository does not implement the requested domain capability."
+      }
+    },
+    {
+      "id": "negative-12",
+      "category": "negative",
+      "family": "negative-12",
+      "split": "test",
+      "query": "applyPhotoshopLiquifyBrush",
+      "targets": {
+        "definitions": [],
+        "process_symbols": [],
+        "processes": []
+      },
+      "expected": "no_answer",
+      "annotation": {
+        "kind": "unsupported-domain",
+        "rationale": "This repository does not implement the requested domain capability."
+      }
+    },
+    {
+      "id": "negative-13",
+      "category": "negative",
+      "family": "negative-13",
+      "split": "test",
+      "query": "extractPeptideMassSpectrum",
+      "targets": {
+        "definitions": [],
+        "process_symbols": [],
+        "processes": []
+      },
+      "expected": "no_answer",
+      "annotation": {
+        "kind": "unsupported-domain",
+        "rationale": "This repository does not implement the requested domain capability."
+      }
+    },
+    {
+      "id": "negative-14",
+      "category": "negative",
+      "family": "negative-14",
+      "split": "test",
+      "query": "bookAirlineLoyaltyAward",
+      "targets": {
+        "definitions": [],
+        "process_symbols": [],
+        "processes": []
+      },
+      "expected": "no_answer",
+      "annotation": {
+        "kind": "unsupported-domain",
+        "rationale": "This repository does not implement the requested domain capability."
+      }
+    },
+    {
+      "id": "negative-15",
+      "category": "negative",
+      "family": "negative-15",
+      "split": "test",
+      "query": "translateKlingonPhonemes",
+      "targets": {
+        "definitions": [],
+        "process_symbols": [],
+        "processes": []
+      },
+      "expected": "no_answer",
+      "annotation": {
+        "kind": "unsupported-domain",
+        "rationale": "This repository does not implement the requested domain capability."
+      }
+    },
+    {
+      "id": "negative-16",
+      "category": "negative",
+      "family": "negative-16",
+      "split": "test",
+      "query": "deserializeAvroKafkaEnvelope",
+      "targets": {
+        "definitions": [],
+        "process_symbols": [],
+        "processes": []
+      },
+      "expected": "no_answer",
+      "annotation": {
+        "kind": "unsupported-domain",
+        "rationale": "This repository does not implement the requested domain capability."
+      }
+    },
+    {
+      "id": "negative-17",
+      "category": "negative",
+      "family": "negative-17",
+      "split": "test",
+      "query": "getGitNexusDICOMPatientVolume",
+      "targets": {
+        "definitions": [],
+        "process_symbols": [],
+        "processes": []
+      },
+      "expected": "no_answer",
+      "annotation": {
+        "kind": "unsupported-interface",
+        "rationale": "No implementation for this deliberately absent domain-specific GitNexus interface exists in the source snapshot."
+      }
+    },
+    {
+      "id": "negative-18",
+      "category": "negative",
+      "family": "negative-18",
+      "split": "test",
+      "query": "publishGitNexusSatelliteEphemeris",
+      "targets": {
+        "definitions": [],
+        "process_symbols": [],
+        "processes": []
+      },
+      "expected": "no_answer",
+      "annotation": {
+        "kind": "unsupported-interface",
+        "rationale": "No implementation for this deliberately absent domain-specific GitNexus interface exists in the source snapshot."
+      }
+    },
+    {
+      "id": "negative-19",
+      "category": "negative",
+      "family": "negative-19",
+      "split": "test",
+      "query": "",
+      "targets": {
+        "definitions": [],
+        "process_symbols": [],
+        "processes": []
+      },
+      "expected": "validation_error",
+      "annotation": {
+        "kind": "invalid-input",
+        "rationale": "This repository does not implement the requested domain capability."
+      }
+    },
+    {
+      "id": "negative-20",
+      "category": "negative",
+      "family": "negative-20",
+      "split": "test",
+      "query": "   ",
+      "targets": {
+        "definitions": [],
+        "process_symbols": [],
+        "processes": []
+      },
+      "expected": "validation_error",
+      "annotation": {
+        "kind": "invalid-input",
+        "rationale": "This repository does not implement the requested domain capability."
+      }
+    }
+  ]
+}

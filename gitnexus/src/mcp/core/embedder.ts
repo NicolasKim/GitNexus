@@ -14,6 +14,8 @@ import {
   isHttpMode,
   getHttpDimensions,
   httpEmbedQuery,
+  DEFAULT_HTTP_DIMS,
+  type QueryEmbeddingOptions,
 } from '../../core/embeddings/http-client.js';
 import { resolveEmbeddingConfig } from '../../core/embeddings/config.js';
 import {
@@ -163,9 +165,13 @@ export const isEmbedderReady = (): boolean => isHttpMode() || embedderInstance !
 /**
  * Embed a query text for semantic search
  */
-export const embedQuery = async (query: string): Promise<number[]> => {
+export const embedQuery = async (
+  query: string,
+  options: QueryEmbeddingOptions = {},
+): Promise<number[]> => {
+  options.signal?.throwIfAborted();
   if (isHttpMode()) {
-    return httpEmbedQuery(query);
+    return httpEmbedQuery(query, options);
   }
 
   const embedder = await initEmbedder();
@@ -182,7 +188,7 @@ export const embedQuery = async (query: string): Promise<number[]> => {
  * Get embedding dimensions
  */
 export const getEmbeddingDims = (): number => {
-  return getHttpDimensions() ?? 384;
+  return getHttpDimensions() ?? (isHttpMode() ? DEFAULT_HTTP_DIMS : 384);
 };
 
 /**
